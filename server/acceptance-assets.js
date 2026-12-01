@@ -19,13 +19,15 @@ function guideFallbackPath(title) {
 
 function guidePayload(title) {
   const { guideFor } = require('./acceptance-guides');
+  const { visualFor } = require('./acceptance-visuals');
   const guide = guideFor(title);
   if (!guide) return null;
   return {
     ...guide,
     diagram: guideDiagramPath(title),
     fallback_diagram: guideFallbackPath(title),
-    version: 2,
+    visual_type: visualFor(title),
+    version: 3,
   };
 }
 

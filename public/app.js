@@ -303,20 +303,303 @@ function renderPhases() {
   const phases = S.project_data.phases;
   $('#main').innerHTML = `<div class="page-head"><div><p class="eyebrow">一程一程，踏实往前</p><h1>装修阶段</h1><p>准备、验收、留档。自定义阶段也可以放在当前阶段之后。</p></div><button class="button primary" data-action="add-phase">＋ 自定义阶段</button></div>${phases.length ? `<div class="item-list">${phases.map((p,i) => `<article class="item-card phase-card ${p.is_current ? 'current' : ''} ${p.done_at ? 'done' : ''}"><span class="phase-number">${p.done_at ? '✓' : String(i+1).padStart(2,'0')}</span><div class="grow"><div class="actions"><span class="tag ${p.is_current ? 'red' : p.done_at ? 'green' : ''}">${p.done_at ? '已完成' : p.is_current ? '当前阶段' : p.custom ? '自定义' : '待开始'}</span>${p.plan_end ? `<span class="small muted">计划 ${esc(p.plan_start || '')} — ${esc(p.plan_end)}</span>` : ''}</div><h3 style="margin-top:8px"><a href="#/phase/${p.id}">${esc(p.name)}</a></h3><p>${esc(p.note || '这一阶段，按自己的节奏来。')}</p><div class="status-line" style="margin-top:12px"><span>准备 ${p.prep.filter(x=>x.done).length}/${p.prep.length}</span><span>·</span><span>验收 ${p.checkpoints.length} 项</span></div></div><div class="end"><a class="button small" href="#/phase/${p.id}">打开</a>${!p.done_at ? `<button class="text-button" data-phase-current="${p.id}">设为当前</button>` : ''}</div></article>`).join('')}</div>` : empty('档案还没有阶段','先添加一个阶段，或从标准清单开始。','<div class="actions" style="justify-content:center"><button class="button primary" data-action="apply-template">使用标准装修模板</button><button class="button" data-action="add-phase">＋ 添加阶段</button></div>')}`;
 }
+const GUIDE_ICON = {
+  ruler: '<path d="M3 8h18v8H3zM6 8v4M9 8v3M12 8v4M15 8v3M18 8v4"/>',
+  level: '<path d="M3 9h18v6H3zM8 12h8"/><circle cx="12" cy="12" r="2"/>',
+  gauge: '<circle cx="12" cy="12" r="8"/><path d="M12 12l4-4M5 18h14"/>',
+  mallet: '<path d="M5 6h8v5H5zM9 11v9M6 20h6M15 7l4 4"/>',
+  camera: '<path d="M4 8h5l2-3h5l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/>',
+  flashlight: '<path d="M4 9h7v6H4zM11 8l8-4v16l-8-4zM19 12h4"/>',
+  document: '<path d="M6 3h9l4 4v14H6zM15 3v5h4M9 11h7M9 14h7M9 17h5"/>',
+  calculator: '<path d="M6 3h12v18H6zM9 6h6M9 11h2M13 11h2M17 11h1M9 15h2M13 15h2M17 15h1M9 19h7"/>',
+  water: '<path d="M4 9h16v8H4zM7 9c1-3 3-5 5-7 2 2 4 4 5 7M6 20h12"/>',
+  electric: '<path d="M8 3h8v8H8zM10 11v4h4v4M11 6l2-2M13 6l2-2"/>',
+  air: '<path d="M4 10h9a4 4 0 1 0-4-4M4 14h13a4 4 0 1 1-4 4M4 18h6"/>',
+  window: '<path d="M4 4h16v16H4zM12 4v16M4 12h16"/>',
+  cabinet: '<path d="M5 3h14v18H5zM12 3v18M9 7h1M14 7h1M9 15h1M14 15h1"/>',
+  door: '<path d="M6 3h9v18H6zM15 6l4 3v12h-4M8 12h1"/>',
+  lamp: '<path d="M8 3h8l2 7H6zM12 10v6M9 19h6M6 22h12"/>',
+  thermometer: '<path d="M10 4a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/>',
+  magnifier: '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
+  timer: '<circle cx="12" cy="13" r="7"/><path d="M12 13v-5M10 3h4M18 6l2 2"/>',
+  sample: '<path d="M4 7h7v10H4zM13 7h7v10h-7zM7 4v3M16 4v3"/>',
+  sealant: '<path d="M4 8h8v5H4zM12 10h5v3h-5zM8 13v8h4v-8M17 7v12"/>',
+  key: '<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M16 16l2-2M19 19l2-2"/>',
+  folder: '<path d="M3 7h7l2 3h9v10H3z"/>',
+  tool: '<path d="M4 20l7-7M10 8a5 5 0 0 1 6 6l-3-3-3-3zM15 3l6 6"/>',
+  structure: '<path d="M4 21V5h16v16M8 5v16M16 5v16M4 11h16M4 16h16"/>',
+  trash: '<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>',
+  socket: '<path d="M6 3h12v18H6zM9 8h2M13 8h2M9 13h6v4H9z"/>',
+  faucet: '<path d="M4 20h16M8 20V9h8v11M16 9V5h4M20 5v5M20 13v3"/>',
+  toilet: '<path d="M8 3h8v8H8zM9 11h6v5H9zM4 20h16M6 16h12"/>',
+  appliance: '<path d="M5 3h14v18H5zM8 7h8M8 12h8M8 17h8"/>',
+  furniture: '<path d="M4 12h16v8H4zM7 12V8h10v4M6 20v2M18 20v2"/>',
+  brush: '<path d="M4 6h9v4H4zM8 10v9M13 8l7 3M13 12l7 3"/>',
+  trowel: '<path d="M4 8l8-4 6 8-8 4zM13 15l7 7"/>',
+  checklist: '<path d="M5 3h14v18H5zM8 7l2 2 4-4M8 13l2 2 4-4M8 19h8"/>',
+  gloves: '<path d="M5 11V5a2 2 0 1 1 4 0v6M9 11V4a2 2 0 1 1 4 0v7M13 11V6a2 2 0 1 1 4 0v8M5 11c0 6 3 9 6 9s6-3 6-9"/>',
+  tape: '<path d="M4 8h16v8H4zM8 8v4M12 8v3M16 8v4"/>',
+  ladder: '<path d="M6 3l-2 18M18 3l2 18M6 8h12M5 13h14M4 18h16"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M7 12l4 4 6-8"/>',
+  x: '<circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/>',
+};
+function guideIcon(name, cls = '') { return `<svg class="guide-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GUIDE_ICON[name] || GUIDE_ICON.tool}</svg>`; }
+function toolIconName(name) {
+  const s = String(name || '');
+  if (/卷尺|靠尺|塞尺|角尺|尺/.test(s)) return /水平|靠尺/.test(s) ? 'level' : 'ruler';
+  if (/压力|打压|表/.test(s)) return 'gauge';
+  if (/锤/.test(s)) return 'mallet';
+  if (/手电|斜照/.test(s)) return 'flashlight';
+  if (/相机|拍照|照片|手机/.test(s)) return 'camera';
+  if (/合同|报价|文件|资料|发票|质保|清单|记录|图纸|说明/.test(s)) return 'document';
+  if (/计算器/.test(s)) return 'calculator';
+  if (/水|桶|闭水|排水|打压/.test(s)) return 'water';
+  if (/电|插座|回路|线径|万用表|检测仪/.test(s)) return 'electric';
+  if (/风|空调|新风|风量/.test(s)) return 'air';
+  if (/门窗|玻璃|封窗|窗/.test(s)) return 'window';
+  if (/柜|抽屉|五金|门|合页|锁/.test(s)) return 'cabinet';
+  if (/灯/.test(s)) return 'lamp';
+  if (/温度|温升/.test(s)) return 'thermometer';
+  if (/放大|检查/.test(s)) return 'magnifier';
+  if (/时间|计时/.test(s)) return 'timer';
+  if (/样板|材料|板材|瓷砖|样块/.test(s)) return 'sample';
+  if (/胶|密封/.test(s)) return 'sealant';
+  if (/钥匙|门卡/.test(s)) return 'key';
+  if (/文件夹|归档/.test(s)) return 'folder';
+  if (/结构|承重|梁|柱/.test(s)) return 'structure';
+  if (/垃圾|清运|保洁/.test(s)) return 'trash';
+  if (/马桶|洁具/.test(s)) return 'toilet';
+  if (/龙头|水槽|阀/.test(s)) return 'faucet';
+  if (/家电|冰箱|洗衣|电视|洗碗/.test(s)) return 'appliance';
+  if (/家具|沙发|床/.test(s)) return 'furniture';
+  if (/刷|涂料|漆/.test(s)) return 'brush';
+  if (/抹|防水|基层/.test(s)) return 'trowel';
+  if (/清单|检查表|记录表/.test(s)) return 'checklist';
+  if (/手套/.test(s)) return 'gloves';
+  if (/梯/.test(s)) return 'ladder';
+  return 'tool';
+}
+function renderToolChips(tools) {
+  return `<div class="tool-chips">${(tools || []).map(t => `<span class="tool-chip">${guideIcon(toolIconName(t))}<span>${esc(t)}</span></span>`).join('')}</div>`;
+}
+function stepBadge(text) {
+  if (/^\d|量|测|距|高|深|压力|MPa|小时|分钟|坡度|平整|空鼓|厚|宽|长/.test(text)) return '<span class="measure-badge">测量 / 核对</span>';
+  if (/拍|照|记录|留档|存档/.test(text)) return '<span class="measure-badge photo">留证</span>';
+  if (/查|验|看|检查/.test(text)) return '<span class="measure-badge inspect">检查</span>';
+  return '<span class="measure-badge action">操作</span>';
+}
+function renderGuideAnimation(type) {
+  const t = String(type || 'inspect');
+  const label = (x, y, text, color = '#5A4A40') => `<text x="${x}" y="${y}" font-size="18" font-weight="600" fill="${color}">${text}</text>`;
+  const common = `<rect width="1000" height="300" rx="20" fill="#FCFAF6"/><line x1="40" y1="238" x2="960" y2="238" stroke="#E5DED3"/>`;
+  if (t === 'doc' || t === 'document' || t === 'plan' || t === 'archive') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes docscan{0%{transform:translateY(0)}50%{transform:translateY(92px)}100%{transform:translateY(0)}}@keyframes doccheck{0%,30%{opacity:0;transform:scale(.6)}55%,100%{opacity:1;transform:scale(1)}}</style>
+    <rect x="140" y="48" width="260" height="170" rx="10" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M170 82h200M170 110h200M170 138h120M170 166h180" stroke="#C9BEB0" stroke-width="2"/>
+    <rect x="470" y="48" width="260" height="170" rx="10" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M500 82h200M500 110h200M500 138h120M500 166h180" stroke="#C9BEB0" stroke-width="2"/>
+    <g style="animation:docscan 2.8s ease-in-out infinite"><rect x="455" y="48" width="290" height="4" fill="#A63F32" opacity=".7"/></g>
+    <circle cx="630" cy="138" r="24" fill="none" stroke="#A63F32" stroke-width="4" stroke-dasharray="6 5"/><path d="M618 138l10 10 18-22" stroke="#526B51" stroke-width="5" fill="none" style="animation:doccheck 2.8s ease infinite"/>
+    ${label(140, 270, '合同 / 报价 / 明细', '#5A4A40')}${label(470, 270, '逐项核对 · 标记差异', '#5A4A40')}${label(820, 250, '通过 ✓', '#526B51')}${label(820, 275, '驳回 ×', '#A63F32')}
+    </svg>`;
+  }
+  if (t === 'water' || t === 'drain' || t === 'waterproof') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes waterrise{0%{height:20px;y:200px}50%{height:95px;y:125px}100%{height:20px;y:200px}}@keyframes waterwave{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}</style>
+    <rect x="120" y="70" width="360" height="160" rx="8" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><rect x="120" y="200" width="360" height="30" fill="#DDE8EB"/><rect x="120" y="200" width="360" height="20" fill="#7DA6B5" opacity=".55" style="animation:waterrise 3.2s ease-in-out infinite"/>
+    <path d="M300 70v-35h80" stroke="#3A2C24" stroke-width="10"/><circle cx="380" cy="35" r="18" fill="#FFFDF8" stroke="#3A2C24"/>
+    <path d="M540 120h120v80H540zM660 160h100" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M690 200v30M720 200v40M750 200v25" stroke="#7DA6B5" stroke-width="4"/>
+    <circle cx="860" cy="120" r="50" fill="#FFFDF8" stroke="#3A2C24"/><path d="M860 120V85M860 120l30 18" stroke="#A63F32" stroke-width="4"/>
+    ${label(120, 270, '封口 / 蓄水 / 标记水位', '#5A4A40')}${label(540, 270, '楼下顶面 / 管根检查', '#5A4A40')}${label(830, 270, '48h 观察', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'pressure') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes needle{0%{transform:rotate(-60deg)}45%{transform:rotate(35deg)}70%{transform:rotate(35deg)}100%{transform:rotate(-60deg)}}@keyframes drop{0%,60%{opacity:0}75%{opacity:1;transform:translateY(20px)}100%{opacity:0;transform:translateY(45px)}}</style>
+    <path d="M80 200h180V110h180v90h150" stroke="#3A2C24" stroke-width="16"/><path d="M80 200h180V110h180v90h150" stroke="#7DA6B5" stroke-width="8"/>
+    <circle cx="600" cy="110" r="65" fill="#FFFDF8" stroke="#3A2C24" stroke-width="5"/><g style="transform-origin:600px 110px;animation:needle 3.6s ease-in-out infinite"><line x1="600" y1="110" x2="600" y2="62" stroke="#A63F32" stroke-width="5"/></g><circle cx="600" cy="110" r="8" fill="#A63F32"/>
+    <path d="M790 80v150" stroke="#3A2C24" stroke-width="4"/><circle cx="790" cy="90" r="8" fill="#A63F32" style="animation:drop 2.2s ease-in infinite"/>
+    ${label(80, 270, '排气后打压', '#5A4A40')}${label(520, 270, '稳压 30 分钟', '#5A4A40')}${label(740, 270, '检查每个接头', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'electric' || t === 'fixtures') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes led{0%,100%{fill:#526B51}50%{fill:#A63F32}}@keyframes plug{0%{transform:translateX(-40px)}50%{transform:translateX(0)}100%{transform:translateX(-40px)}}</style>
+    <rect x="160" y="60" width="150" height="150" rx="22" fill="#FFFDF8" stroke="#3A2C24" stroke-width="4"/><circle cx="210" cy="110" r="12" fill="#3A2C24"/><circle cx="260" cy="110" r="12" fill="#3A2C24"/><rect x="220" y="160" width="30" height="28" fill="#3A2C24"/>
+    <g style="animation:plug 2.6s ease-in-out infinite"><rect x="330" y="120" width="80" height="50" rx="10" fill="#FFFDF8" stroke="#3A2C24"/><circle cx="390" cy="145" r="9" fill="#A63F32"/><path d="M410 145h25"/></g>
+    <path d="M600 90h120M600 130h120M600 170h120" stroke="#C9BEB0" stroke-width="3"/><path d="M650 90v80M700 90v80" stroke="#7DA6B5" stroke-width="5"/>
+    <circle cx="720" cy="90" r="12" style="animation:led 1.8s ease infinite"/><circle cx="720" cy="130" r="12" style="animation:led 1.8s ease infinite"/><circle cx="720" cy="170" r="12" style="animation:led 1.8s ease infinite"/>
+    ${label(160, 270, '逐路通电 / 插座检测', '#5A4A40')}${label(560, 270, '强弱电分开', '#5A4A40')}${label(800, 270, '合格 ✓ / 异常 ×', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'hvac' || t === 'seal') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes fan{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}@keyframes airflow{0%{transform:translateX(0);opacity:.2}50%{opacity:1}100%{transform:translateX(55px);opacity:.2}}</style>
+    <path d="M110 80h190v110H110zM300 135h150M450 105h100v60h-100z" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/>
+    <circle cx="600" cy="135" r="55" fill="#FFFDF8" stroke="#3A2C24"/><g style="transform-origin:600px 135px;animation:fan 2s linear infinite"><path d="M600 135l45-22M600 135l-45-22M600 135v45" stroke="#A27B55" stroke-width="6"/></g>
+    <path d="M700 120h40M700 150h40M740 120l-15-10M740 120l-15 10M780 150l-15-10M780 150l-15 10" stroke="#7DA6B5" stroke-width="4" style="animation:airflow 1.8s ease-in-out infinite"/>
+    <path d="M850 70v130M840 80h20M840 110h20M840 140h20M840 170h20" stroke="#3A2C24" stroke-width="3"/>
+    ${label(110, 270, '风量 / 气流实测', '#5A4A40')}${label(520, 270, '仪表读数', '#5A4A40')}${label(800, 270, '达到设计值 ✓', '#526B51')}
+    </svg>`;
+  }
+  if (t === 'level') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes slide{0%,100%{transform:translateY(0)}50%{transform:translateY(30px)}}@keyframes feeler{0%{transform:translateX(-30px)}50%{transform:translateX(12px)}100%{transform:translateX(-30px)}}</style>
+    <rect x="80" y="50" width="310" height="175" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/>
+    <g style="animation:slide 2.6s ease-in-out infinite"><rect x="105" y="100" width="270" height="12" fill="#A27B55" opacity=".35" stroke="#3A2C24"/><circle cx="240" cy="106" r="12" fill="#FFFDF8" stroke="#3A2C24"/><circle cx="240" cy="106" r="5" fill="#526B51"/></g>
+    <path d="M390 130h90M390 140v-20M480 140v-20" stroke="#A63F32" stroke-width="3"/>
+    <g style="animation:feeler 2.2s ease-in-out infinite"><path d="M355 150h45l-20 18H355z" fill="#A63F32" opacity=".25" stroke="#A63F32"/></g>
+    <text x="390" y="175" font-size="16" fill="#A63F32">塞尺量最大缝隙</text>
+    <circle cx="620" cy="105" r="44" fill="#526B51" opacity=".12"/><path d="M600 105l14 14 28-34" stroke="#526B51" stroke-width="5"/>
+    <text x="580" y="170" font-size="16" fill="#526B51">≤3mm 合格</text>
+    <circle cx="770" cy="105" r="44" fill="#A63F32" opacity=".12"/><path d="M755 90l30 30M785 90l-30 30" stroke="#A63F32" stroke-width="5"/>
+    <text x="730" y="170" font-size="16" fill="#A63F32">超差 / 波浪 不合格</text>
+    <rect x="540" y="200" width="390" height="28" rx="6" fill="#F7F3EA" stroke="#DED8CC"/><text x="555" y="220" font-size="15" fill="#5A4A40">2m 靠尺贴墙，塞尺测缝隙，记录最大值</text>
+    ${label(80, 270, '墙面找平 / 靠尺检查', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'impact') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes tap{0%,100%{transform:translateY(-24px)}50%{transform:translateY(0)}}@keyframes ripple{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.8;transform:scale(1.15)}}</style>
+    <rect x="100" y="55" width="330" height="170" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M100 112h330M100 169h330M210 55v170M320 55v170"/>
+    <circle cx="265" cy="112" r="36" fill="none" stroke="#A63F32" stroke-width="4" stroke-dasharray="6 5"/><path d="M245 92l40 40M285 92l-40 40" stroke="#A63F32"/>
+    <g style="animation:tap 1.3s ease-in-out infinite"><rect x="500" y="35" width="90" height="55" rx="8" fill="#A27B55" opacity=".35" stroke="#3A2C24"/><path d="M545 90v75"/><circle cx="545" cy="165" r="6" fill="#A63F32"/></g>
+    <circle cx="545" cy="170" r="45" fill="none" stroke="#A63F32" stroke-width="2" style="animation:ripple 1.3s ease-in-out infinite"/>
+    <circle cx="700" cy="105" r="40" fill="#526B51" opacity=".12"/><path d="M682 105l12 12 24-28" stroke="#526B51" stroke-width="5"/><text x="680" y="165" font-size="15" fill="#526B51">实心：声音沉</text>
+    <circle cx="850" cy="105" r="40" fill="#A63F32" opacity=".12"/><path d="M838 93l24 24M862 93l-24 24" stroke="#A63F32" stroke-width="5"/><text x="820" y="165" font-size="15" fill="#A63F32">空鼓：声音脆</text>
+    ${label(100, 270, '逐块轻敲四角与中心', '#5A4A40')}${label(480, 270, '标记范围并整改', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'measure') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes jaw{0%{transform:translateX(-20px)}50%{transform:translateX(0)}100%{transform:translateX(-20px)}}</style>
+    <rect x="260" y="80" width="230" height="120" rx="6" fill="#A27B55" opacity=".28" stroke="#3A2C24" stroke-width="3"/>
+    <g style="animation:jaw 2.2s ease-in-out infinite"><path d="M200 60h70v40h-70zM230 100v110M200 210h70" fill="#FFFDF8" stroke="#3A2C24" stroke-width="5"/></g>
+    <path d="M500 60h70v40h-70zM540 100v110M500 210h70" fill="#FFFDF8" stroke="#3A2C24" stroke-width="5"/>
+    <path d="M590 140h90M590 130v20M680 130v20" stroke="#A63F32" stroke-width="3"/><text x="600" y="170" font-size="16" fill="#A63F32">厚度 / 尺寸读数</text>
+    <circle cx="760" cy="105" r="40" fill="#526B51" opacity=".12"/><path d="M742 105l12 12 24-28" stroke="#526B51" stroke-width="5"/><text x="730" y="165" font-size="15" fill="#526B51">与合同一致</text>
+    <circle cx="880" cy="105" r="40" fill="#A63F32" opacity=".12"/><path d="M868 93l24 24M892 93l-24 24" stroke="#A63F32" stroke-width="5"/><text x="850" y="165" font-size="15" fill="#A63F32">超差 / 不对版</text>
+    ${label(200, 270, '卡尺 / 卷尺实测', '#5A4A40')}${label(590, 270, '读数记录', '#5A4A40')}${label(760, 270, '对照合同判定', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'tile') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <rect x="100" y="55" width="300" height="170" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M100 112h300M100 169h300M200 55v170"/>
+    <path d="M430 70v150M430 130h140" stroke="#3A2C24" stroke-width="3"/><path d="M445 130h20M445 120v20M470 120v20" stroke="#A63F32" stroke-width="3"/><text x="445" y="110" font-size="15" fill="#A63F32">缝宽一致</text>
+    <path d="M620 170V70h100v100M620 120h100M670 70v100" stroke="#3A2C24" stroke-width="3"/><path d="M650 140h45M650 130v20M695 130v20" stroke="#526B51" stroke-width="3"/><text x="650" y="115" font-size="15" fill="#526B51">角尺 / 方正</text>
+    <circle cx="800" cy="105" r="38" fill="#526B51" opacity=".12"/><path d="M782 105l12 12 24-28" stroke="#526B51" stroke-width="5"/><circle cx="890" cy="105" r="38" fill="#A63F32" opacity=".12"/><path d="M878 93l24 24M902 93l-24 24" stroke="#A63F32" stroke-width="5"/>
+    ${label(100, 270, '对缝 / 错缝检查', '#5A4A40')}${label(430, 270, '量缝宽与角尺', '#5A4A40')}${label(800, 270, '崩边 / 错缝不合格', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'install' || t === 'appliance' || t === 'furniture') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes dooropen{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}@keyframes drawer{0%,100%{transform:translateX(0)}50%{transform:translateX(45px)}}@keyframes power{0%,100%{opacity:.2}50%{opacity:1}}</style>
+    <rect x="100" y="55" width="260" height="155" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><g style="transform-origin:190px 132px;animation:dooropen 2.4s ease-in-out infinite"><rect x="190" y="65" width="150" height="135" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><circle cx="320" cy="132" r="7" fill="#A63F32"/></g>
+    <rect x="450" y="65" width="220" height="145" rx="8" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><rect x="480" y="95" width="160" height="90" fill="#F7F3EA" stroke="#3A2C24"/><g style="animation:drawer 2.4s ease-in-out infinite"><rect x="500" y="115" width="100" height="50" fill="#FFFDF8" stroke="#3A2C24"/></g>
+    <rect x="740" y="75" width="160" height="115" rx="10" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M760 115h120M760 145h80" stroke="#C9BEB0"/><circle cx="900" cy="110" r="16" fill="#526B51" style="animation:power 1.4s ease infinite"/>
+    ${label(100, 270, '反复开合 / 试用', '#5A4A40')}${label(450, 270, '抽屉 / 柜门检查', '#5A4A40')}${label(740, 270, '通电 / 功能测试', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'photo') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes flash{0%,100%{opacity:.15}50%{opacity:.9}}@keyframes frame{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}</style>
+    <rect x="80" y="70" width="260" height="150" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M80 120h260M80 170h260M200 70v150"/>
+    <rect x="420" y="55" width="180" height="120" rx="18" fill="#FFFDF8" stroke="#3A2C24" stroke-width="4"/><circle cx="510" cy="115" r="42" fill="#F7F3EA" stroke="#3A2C24"/><circle cx="510" cy="115" r="22" fill="#3A2C24"/><circle cx="575" cy="82" r="8" fill="#A63F32"/><circle cx="500" cy="110" r="70" fill="#FFF8D6" style="animation:flash 1.6s ease-in-out infinite"/>
+    <rect x="650" y="80" width="260" height="140" fill="none" stroke="#A63F32" stroke-width="4" stroke-dasharray="12 8" style="animation:frame 3s linear infinite"/>
+    <path d="M680 190h200M680 175v30M880 175v30"/>
+    ${label(80, 270, '全景定位', '#5A4A40')}${label(420, 270, '接头特写 / 闪光', '#5A4A40')}${label(650, 270, '带尺留档 / 双备份', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'structure') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes warn{0%,100%{opacity:.35}50%{opacity:1}}</style>
+    <rect x="80" y="45" width="300" height="180" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M80 105h300M80 165h300M180 45v180M280 45v180"/><path d="M210 70v90M210 95h50M210 130h50" stroke="#A27B55" stroke-width="8" opacity=".4"/>
+    <path d="M180 45l100 180M280 45L180 225" stroke="#A63F32" stroke-width="3" opacity=".5"/>
+    <circle cx="520" cy="135" r="55" fill="#A63F32" opacity=".12"/><path d="M500 115l40 40M540 115l-40 40" stroke="#A63F32" stroke-width="5" style="animation:warn 1.6s ease infinite"/>
+    <text x="475" y="220" font-size="16" fill="#A63F32">承重墙 / 梁柱 / 烟道禁止拆改</text>
+    <rect x="670" y="55" width="240" height="150" rx="8" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M700 85h180M700 115h180M700 145h100"/><circle cx="840" cy="175" r="22" fill="#526B51" opacity=".15"/><path d="M828 175l9 9 18-22" stroke="#526B51" stroke-width="4"/>
+    ${label(80, 270, '原始结构图 + 物业确认', '#5A4A40')}${label(470, 270, '专业结构人员现场判断', '#5A4A40')}${label(700, 270, '书面批准后再施工', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'seal') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes spray{0%,100%{opacity:.25;transform:translateX(-10px)}50%{opacity:.9;transform:translateX(10px)}}@keyframes drip{0%{opacity:0;transform:translateY(0)}60%{opacity:1}100%{opacity:0;transform:translateY(35px)}}</style>
+    <rect x="100" y="45" width="330" height="180" fill="#FFFDF8" stroke="#3A2C24" stroke-width="4"/><path d="M100 135h330M265 45v180M100 90h330"/>
+    <path d="M430 150h80" stroke="#7DA6B5" stroke-width="6" style="animation:drip 2s ease-in infinite"/><path d="M520 90c60 0 90 30 90 75s-30 65-90 65" fill="#7DA6B5" opacity=".3" style="animation:spray 2s ease-in-out infinite"/>
+    <rect x="650" y="45" width="280" height="180" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M650 105h280M650 165h280M790 45v180"/><path d="M690 190v20M730 190v20M830 190v20M870 190v20" stroke="#7DA6B5" stroke-width="4"/>
+    <circle cx="820" cy="105" r="38" fill="#526B51" opacity=".12"/><path d="M802 105l12 12 24-28" stroke="#526B51" stroke-width="5"/><circle cx="920" cy="105" r="38" fill="#A63F32" opacity=".12"/><path d="M908 93l24 24M932 93l-24 24" stroke="#A63F32" stroke-width="5"/>
+    ${label(100, 270, '密封 / 排水孔 / 玻璃标识', '#5A4A40')}${label(520, 270, '外侧淋水', '#5A4A40')}${label(790, 270, '内侧无渗漏', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'waterproof') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes coat{0%{transform:translateY(0);opacity:.2}50%{opacity:1}100%{transform:translateY(70px);opacity:.25}}@keyframes height{0%,100%{transform:scaleY(.7)}50%{transform:scaleY(1)}}</style>
+    <rect x="100" y="55" width="330" height="170" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M100 190h330M100 130h330M100 70h330"/>
+    <rect x="130" y="120" width="270" height="70" fill="#7DA6B5" opacity=".25"/><g style="animation:coat 2.4s ease-in-out infinite"><rect x="250" y="65" width="70" height="35" rx="8" fill="#A27B55" opacity=".35" stroke="#3A2C24"/><path d="M285 100v55"/></g>
+    <path d="M520 200V55M510 70h20M510 100h20M510 130h20M510 160h20M510 190h20" stroke="#3A2C24" stroke-width="3"/><path d="M545 70v130" stroke="#A63F32" stroke-width="4" style="transform-origin:545px 200px;animation:height 2.4s ease-in-out infinite"/><text x="555" y="100" font-size="15" fill="#A63F32">淋浴区 1.8m</text><text x="555" y="145" font-size="15" fill="#A63F32">干区 / 厨房 ≥30cm</text>
+    <circle cx="760" cy="110" r="40" fill="#526B51" opacity=".12"/><path d="M742 110l12 12 24-28" stroke="#526B51" stroke-width="5"/><circle cx="870" cy="110" r="40" fill="#A63F32" opacity=".12"/><path d="M858 98l24 24M882 98l-24 24" stroke="#A63F32" stroke-width="5"/>
+    ${label(100, 270, '基层 / 管根 / 阴阳角', '#5A4A40')}${label(500, 270, '高度与范围', '#5A4A40')}${label(760, 270, '连续覆盖 / 漏刷不合格', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'frame') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes screw{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(18deg)}}</style>
+    <rect x="80" y="45" width="350" height="180" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M80 90h350M80 135h350M80 180h350M150 45v180M250 45v180M350 45v180"/>
+    <path d="M100 70l50-25M180 70l50-25M260 70l50-25" stroke="#A27B55" stroke-width="5" opacity=".6"/>
+    <g style="transform-origin:520px 100px;animation:screw 1.8s ease-in-out infinite"><path d="M520 100v80M505 180h30M520 80v20" stroke="#A63F24" stroke-width="5"/></g>
+    <circle cx="650" cy="100" r="38" fill="#A63F32" opacity=".1"/><path d="M638 88l24 24M662 88l-24 24" stroke="#A63F32" stroke-width="5"/>
+    <rect x="730" y="55" width="210" height="150" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M760 55v-25h55v25M760 205v25h55v-25M730 120h-25v55h25M940 120h25v55h-25"/><path d="M790 95h120M790 130h120M790 165h90" stroke="#C9BEB0"/>
+    ${label(80, 270, '龙骨间距 / 连接', '#5A4A40')}${label(500, 270, '螺丝防锈 / 拧紧', '#5A4A40')}${label(730, 270, '吊顶转角整板', '#5A4A40')}
+    </svg>`;
+  }
+  if (t === 'clean') {
+    return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+    <style>@keyframes sweep{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(18deg)}}</style>
+    <rect x="100" y="80" width="300" height="120" rx="8" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M120 170l50-80M180 170l50-80M240 170l50-80" stroke="#C9BEB0"/>
+    <g style="transform-origin:520px 170px;animation:sweep 1.8s ease-in-out infinite"><path d="M520 170l70-90M520 170l-20 15" stroke="#3A2C24" stroke-width="6"/></g>
+    <rect x="690" y="80" width="90" height="120" rx="8" fill="#FFFDF8" stroke="#3A2C24"/><path d="M710 100h50M710 120h50M710 140h50"/>
+    <circle cx="850" cy="130" r="40" fill="#526B51" opacity=".15"/><path d="M832 130l12 12 22-30" stroke="#526B51" stroke-width="5"/>
+    ${label(100, 270, '装袋 / 封口', '#5A4A40')}${label(430, 270, '清运到指定点', '#5A4A40')}${label(690, 270, '现场 / 公共区复查', '#5A4A40')}
+    </svg>`;
+  }
+  // inspect / wall / structure / frame / paint / masonry
+  return `<svg class="visual-animation" viewBox="0 0 1000 300">${common}
+  <style>@keyframes beam{0%,100%{transform:translateX(-40px)}50%{transform:translateX(55px)}}@keyframes crack{0%,100%{opacity:.25}50%{opacity:1}}</style>
+  <rect x="80" y="55" width="300" height="170" fill="#FFFDF8" stroke="#3A2C24" stroke-width="3"/><path d="M80 110h300M80 165h300M180 55v170M280 55v170"/>
+  <path d="M120 80l40 40-20 40" stroke="#A63F32" stroke-width="3" style="animation:crack 2s ease infinite"/>
+  <g style="animation:beam 2.4s ease-in-out infinite"><path d="M480 80h100v50h-100z" fill="#A27B55" opacity=".35" stroke="#3A2C24"/><path d="M580 95l260 20v70L580 130z" fill="#FFF8D6" opacity=".55"/></g>
+  <circle cx="760" cy="140" r="48" fill="none" stroke="#3A2C24" stroke-width="4"/><path d="M795 175l55 55"/><path d="M745 120l30 40M760 115l25 40" stroke="#A63F32" stroke-width="3"/>
+  ${label(80, 270, '墙面 / 基层检查', '#5A4A40')}${label(480, 270, '手电斜照 / 放大', '#5A4A40')}${label(730, 270, '标记缺陷 / 整改复验', '#5A4A40')}
+  </svg>`;
+}
 function renderAcceptanceGuide(c) {
   const g = c.guide;
   if (!g) return '';
-  const list = (items, marker = '•') => (items || []).map(x => `<li><span class="guide-marker">${marker}</span><span>${esc(x)}</span></li>`).join('');
+  const steps = (g.steps || []).map((s, i) => `<div class="guide-step-card">
+    <div class="guide-step-index">${i + 1}</div>
+    <div class="guide-step-icon">${guideIcon(toolIconName(s), 'sm')}</div>
+    <div class="guide-step-body"><div class="guide-step-head"><span>${esc(s)}</span>${stepBadge(s)}</div></div>
+  </div>`).join('');
+  const criteria = (g.pass_criteria || []).map(x => `<li>${guideIcon('check','xs')}<span>${esc(x)}</span></li>`).join('');
+  const fails = (g.fail_actions || []).map(x => `<li>${guideIcon('x','xs')}<span>${esc(x)}</span></li>`).join('');
+  const photos = (g.photo_checklist || []).map(x => `<li>${guideIcon('camera','xs')}<span>${esc(x)}</span></li>`).join('');
   return `<div class="acceptance-guide">
     <div class="guide-head"><div><span class="tag red">现场验收方案</span><h4>${esc(g.title || c.title)}</h4><p>${esc(g.summary || '')}</p></div>${g.duration_minutes ? `<span class="guide-duration">约 ${esc(g.duration_minutes)} 分钟</span>` : ''}</div>
-    ${g.diagram ? `<a class="guide-diagram-link" href="${esc(g.diagram)}" target="_blank" rel="noopener" title="点击查看大图"><img class="guide-diagram" src="${esc(g.diagram)}" data-fallback="${esc(g.fallback_diagram || '')}" alt="${esc(c.title)}验收示意图" loading="lazy" onerror="if(this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback;if(this.parentElement)this.parentElement.href=this.dataset.fallback;this.removeAttribute('data-fallback')}"></a>` : ''}
-    <div class="guide-grid">
-      <section><h5>工具准备</h5><ul>${list(g.tools)}</ul></section>
-      <section><h5>验收步骤</h5><ol>${list(g.steps, '')}</ol></section>
-      <section><h5>合格线</h5><ul class="guide-pass">${list(g.pass_criteria, '✓')}</ul></section>
-      <section><h5>拍照 / 留证</h5><ul>${list(g.photo_checklist, '📷')}</ul></section>
-      <section><h5>不合格处理</h5><ul class="guide-fail">${list(g.fail_actions, '!')}</ul></section>
-      <section><h5>决策死线</h5><p>${esc(g.deadline || '按合同与现场工序执行')}</p>${g.source_refs?.length ? `<h5>参考依据</h5><p class="small muted">${g.source_refs.map(esc).join('；')}</p>` : ''}</section>
+    <div class="visual-playbook">
+      <div class="visual-animation-wrap">
+        <div class="visual-title"><span>关键动作演示</span><small>工具 → 操作 → 判定</small></div>
+        ${renderGuideAnimation(g.visual_type)}
+      </div>
+      <div class="visual-tools"><div class="visual-title"><span>要用的工具</span><small>逐项备齐，不要凭经验替代</small></div>${renderToolChips(g.tools)}</div>
+      <div class="visual-steps"><div class="visual-title"><span>现场验收步骤</span><small>按顺序做，做完一项再进入下一项</small></div><div class="guide-step-list">${steps}</div></div>
+      <div class="visual-compare">
+        <div class="visual-valid"><div class="visual-title"><span>算有效 / 合格</span><small>满足这些条件再签字</small></div><ul>${criteria}</ul></div>
+        <div class="visual-invalid"><div class="visual-title"><span>算无效 / 不合格</span><small>出现这些情况必须整改复验</small></div><ul>${fails}</ul></div>
+      </div>
+      <div class="visual-bottom">
+        <div><div class="visual-title"><span>拍照与留证</span><small>按清单逐张拍，带尺更有效</small></div><ul class="visual-photos">${photos}</ul></div>
+        <div class="visual-caution"><div class="visual-title"><span>必须注意</span></div><p><b>决策死线：</b>${esc(g.deadline || '按合同与现场工序执行')}</p>${g.source_refs?.length ? `<p class="small muted"><b>参考依据：</b>${g.source_refs.map(esc).join('；')}</p>` : ''}</div>
+      </div>
+      ${g.diagram ? `<details class="scene-reference"><summary>查看原四格场景分镜参考</summary><a class="guide-diagram-link" href="${esc(g.diagram)}" target="_blank" rel="noopener"><img class="guide-diagram" src="${esc(g.diagram)}" data-fallback="${esc(g.fallback_diagram || '')}" alt="${esc(c.title)}场景分镜" loading="lazy" onerror="if(this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback;if(this.parentElement)this.parentElement.href=this.dataset.fallback;this.removeAttribute('data-fallback')}"></a></details>` : ''}
     </div>
   </div>`;
 }

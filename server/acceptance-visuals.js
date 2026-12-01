@@ -1,0 +1,52 @@
+// 43 项验收的视觉演示类型。类型只决定前端动画，不替代现场专业判断。
+const VISUALS = {
+  '报价单与合同一致': 'document',
+  '付款节点为 3331': 'document',
+  '增项条款写清楚': 'document',
+  '质保条款': 'document',
+  '未动承重结构': 'structure',
+  '下水口已封堵保护': 'drain',
+  '新建墙体规范': 'masonry',
+  '垃圾清运完毕': 'clean',
+  '点位复核': 'plan',
+  '强弱电间距': 'electric',
+  '线径与回路': 'electric',
+  '给水打压测试': 'pressure',
+  '排水大水量测试': 'water',
+  '封槽前拍照留档': 'photo',
+  '地暖打压与保压': 'pressure',
+  '空调抽真空与试机': 'hvac',
+  '新风风量实测': 'hvac',
+  '封窗验收': 'seal',
+  '隐蔽管线拍照': 'photo',
+  '基层与细部处理': 'waterproof',
+  '防水高度与范围': 'waterproof',
+  '闭水试验 48 小时': 'water',
+  '空鼓检查': 'impact',
+  '平整度与坡度': 'level',
+  '对缝与收口': 'tile',
+  '龙骨与防锈': 'frame',
+  '转角防裂': 'frame',
+  '灯孔与检修口': 'inspect',
+  '平整度（手电斜照）': 'inspect',
+  '阴阳角与收口': 'level',
+  '无色差无开裂': 'paint',
+  '板材对版': 'measure',
+  '五金与功能件': 'install',
+  '缝隙与收口': 'install',
+  '逐项试用': 'fixtures',
+  '门类验收': 'install',
+  '灯具点亮': 'electric',
+  '问题标记不签单': 'document',
+  '家电通电试机': 'appliance',
+  '家具检查': 'furniture',
+  '全屋通水通电': 'fixtures',
+  '资料移交完整': 'archive',
+  '尾款前清零未了项': 'document',
+};
+
+function visualFor(title) {
+  return VISUALS[title] || 'inspect';
+}
+
+module.exports = { VISUALS, visualFor };

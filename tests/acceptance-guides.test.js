@@ -25,7 +25,8 @@ test('43 个验收项都有完整原创验收方案', () => {
     assert.ok(g.deadline.length >= 4);
     assert.ok(g.source_refs.length >= 1);
     const payload = guidePayload(title);
-    assert.equal(payload.version, 2);
+    assert.equal(payload.version, 3);
+    assert.ok(payload.visual_type);
     assert.equal(payload.diagram, guideDiagramPath(title));
     assert.match(payload.diagram, /^\/guides\/ai\/acceptance-[a-f0-9]{12}\.(jpg|svg)$/);
     assert.match(payload.fallback_diagram, /^\/guides\/acceptance-[a-f0-9]{12}\.svg$/);
