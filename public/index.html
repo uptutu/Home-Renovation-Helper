@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ea">
+<meta name="description" content="一册温暖、清晰的家庭装修档案。记录阶段、选品、验收与每一个家的决定。">
+<title>家册 · 家庭装修档案</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="auth-view" class="auth-view">
+  <div class="auth-story">
+    <a class="wordmark" href="/"><span class="brand-seal">家</span><span>家册<small>HOME ARCHIVE</small></span></a>
+    <div class="auth-copy"><p class="eyebrow">把家的每一步，好好留下来</p><h1>装修会过去，<br>生活会留下。</h1><p>阶段、选品、验收与决定，都收进这本家庭档案。慢慢来，一件一件安放好。</p></div>
+    <div class="auth-sketch" aria-hidden="true"><span class="sketch-line"></span><span class="sketch-window"></span><span class="sketch-plant">⌇</span><span class="sketch-caption">我们的家 · 正在发生</span></div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist"><button type="button" class="active" data-auth-tab="login">登录</button><button type="button" data-auth-tab="register">注册</button></div>
+      <div id="auth-content"></div>
+    </div>
+    <p class="auth-footnote">照片与记录仅对你和家庭成员可见</p>
+  </div>
+</div>
+<div id="app-view" hidden>
+  <header class="topbar">
+    <button class="icon-button menu-button" data-action="open-drawer" aria-label="切换家庭和项目">☰</button>
+    <a class="wordmark compact" href="#/dashboard"><span class="brand-seal">家</span><span>家册</span></a>
+    <button class="project-switch" data-action="open-drawer"><span id="project-name">我的家</span><small id="project-meta">家庭装修档案</small></button>
+    <div class="top-actions"><button class="budget-pill" data-action="goto" data-route="products" id="budget-pill"></button><button class="icon-button" data-action="open-ai" aria-label="打开 AI 助手">✦</button><button class="avatar-button" data-action="goto" data-route="profile" id="user-avatar" aria-label="我的"></button></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="bottom-nav" aria-label="主导航">
+    <a href="#/dashboard" data-nav="dashboard"><span>▤</span>看板</a>
+    <a href="#/phases" data-nav="phases"><span>◈</span>阶段</a>
+    <a href="#/products" data-nav="products"><span>◇</span>选品</a>
+    <a href="#/floorplans" data-nav="floorplans"><span>⌗</span>户型</a>
+    <a href="#/knowledge" data-nav="knowledge"><span>▥</span>知识</a>
+    <a href="#/profile" data-nav="profile"><span>○</span>我的</a>
+  </nav>
+  <button class="ai-fab" data-action="open-ai" aria-label="问问装修助手"><span>✦</span><small>问问</small></button>
+</div>
+<div id="drawer-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<aside id="ai-panel" class="ai-panel" hidden aria-label="AI 装修助手">
+  <div class="ai-head"><div><span class="ai-spark">✦</span><strong>装修助手</strong><small id="ai-status">有据可依，慢慢商量</small></div><button class="icon-button" data-action="close-ai" aria-label="关闭">×</button></div>
+  <div class="ai-context"><span>当前页面</span><strong id="ai-context-name"></strong><button data-action="ai-clear">清空对话</button></div>
+  <div id="ai-messages" class="ai-messages"></div>
+  <form id="ai-form" class="ai-form"><textarea id="ai-input" rows="2" placeholder="问问预算、材料或下一步该做什么…" required></textarea><div class="ai-form-row"><label class="check-inline"><input type="checkbox" id="ai-context-enabled" checked> 附带本页内容</label><button class="button primary" type="submit">发送 ↑</button></div></form>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>

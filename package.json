@@ -1,0 +1,19 @@
+{
+  "name": "zhuangxiu-helper",
+  "version": "2.0.0",
+  "description": "多用户多家庭装修助手：阶段、选品、户型、知识库与 AI 顾问",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "migrate:legacy": "node server/migrate-legacy.js",
+    "kb:import": "node server/import-kb.js",
+    "admin:grant": "node server/admin-grant.js",
+    "reset-password": "node server/reset-password.js"
+  }
+}

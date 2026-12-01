@@ -1,0 +1,116 @@
+// 装修助手服务：认证 + 家庭/项目隔离 + SQLite + JSON API。
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const { ARGS } = require('./config');
+const { handleApi, fail, sendJson } = require('./http');
+const { getSession } = require('./auth');
+const { getFile, readFileBuffer } = require('./files');
+const { seedKnowledge } = require('./knowledge-seed');
+const { db } = require('./db');
+
+require('./routes/auth');
+require('./routes/account');
+require('./routes/renovation');
+require('./routes/floorplans');
+require('./routes/knowledge');
+require('./routes/ai');
+require('./routes/backup');
+
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+  '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+};
+
+function serveStatic(req, res, pathname) {
+  let rel = pathname === '/' ? '/index.html' : pathname;
+  const file = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (!file.startsWith(path.normalize(PUBLIC_DIR))) { sendJson(res, 403, { ok: false, error: 'forbidden' }); return; }
+  fs.readFile(file, (err, buf) => {
+    if (err) { sendJson(res, 404, { ok: false, error: 'not found' }); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.end(buf);
+  });
+}
+
+function checkOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return;
+  let o;
+  try { o = new URL(origin); }
+  catch { const e = new Error('请求来源无效'); e.status = 403; throw e; }
+  if (o.protocol !== 'http:' && o.protocol !== 'https:') {
+    const e = new Error('请求来源不被允许'); e.status = 403; throw e;
+  }
+  const host = req.headers.host;
+  if (o.host !== host && process.env.ALLOW_CROSS_ORIGIN !== '1') {
+    const e = new Error('请求来源不被允许');
+    e.status = 403;
+    throw e;
+  }
+}
+
+async function serveFile(req, res, pathname) {
+  const m = /^\/api\/files\/(\d+)$/.exec(pathname);
+  if (!m) return false;
+  const session = getSession(req);
+  if (!session) { sendJson(res, 401, { ok: false, error: '请先登录' }); return true; }
+  const user = require('./db').db.prepare('SELECT * FROM users WHERE id=?').get(session.user_id);
+  if (!user) { sendJson(res, 401, { ok: false, error: '登录已失效' }); return true; }
+  const file = getFile(Number(m[1]), user);
+  const buf = readFileBuffer(file);
+  res.writeHead(200, {
+    'Content-Type': file.mime,
+    'Content-Length': buf.length,
+    'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.original_name)}`,
+    'Cache-Control': 'private, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(buf);
+  return true;
+}
+
+process.on('unhandledRejection', err => {
+  console.error('未处理的 Promise 拒绝:', err);
+  process.exit(1);
+});
+
+const server = http.createServer(async (req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  try {
+    let u, pathname;
+    try {
+      u = new URL(req.url, 'http://x');
+      pathname = decodeURIComponent(u.pathname);
+    } catch {
+      const e = new Error('请求路径无效');
+      e.status = 400;
+      throw e;
+    }
+    checkOrigin(req);
+    if (pathname.startsWith('/api/')) {
+      if (await serveFile(req, res, pathname)) return;
+      await handleApi(req, res, pathname, u);
+    } else {
+      serveStatic(req, res, pathname);
+    }
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+seedKnowledge(db).then(() => {
+  server.listen(ARGS.port, ARGS.host, () => {
+    console.log(`装修助手已启动: http://${ARGS.host}:${ARGS.port}`);
+    console.log(`数据库: ${require('./config').DB_PATH}`);
+  });
+}).catch(e => {
+  console.error('初始化失败:', e);
+  process.exit(1);
+});
