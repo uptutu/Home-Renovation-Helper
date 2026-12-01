@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/logo.png" alt="家册 Logo" width="128" height="128">
+</p>
+
 # 装修助手
 
 一个支持多用户、多家庭、多项目的家装记录与 AI 顾问系统。后端使用 Node.js 内置 HTTP + SQLite，前端为零框架 SPA。
