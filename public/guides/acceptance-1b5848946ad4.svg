@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#3F7457"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">收尾入住 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">尾款前清零未了项</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">把尾款作为最后一道闭环，逐项确认整改、资料和复验结果；确需保留的未了项必须书面明确责任、期限和处理方式</text><text x="82" y="225" font-size="20" fill="#5A4A40">。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#3F7457">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#3F7457" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 未了项清单</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 历次验收记录</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 合同尾款条款</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#3F7457">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#3F7457" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄最终未了项清单和签字</text><text x="82" y="513" font-size="17" fill="#4A3B32">页。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄整改完成项的复验状态</text><text x="82" y="563" font-size="17" fill="#4A3B32">。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 拍摄资料移交确认页。</text><text x="82" y="613" font-size="17" fill="#4A3B32">• 保存尾款支付凭证和沟通记</text><text x="82" y="638" font-size="17" fill="#4A3B32">录。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#3F7457">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#3F7457" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#3F7457"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">汇总历次验收、整改和竣工复验记录，形成最</text><text x="438" y="259" font-size="19" fill="#2B211B">终未了项清单。</text><circle cx="405" cy="313" r="18" fill="#3F7457"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">按安全、使用功能、外观和资料分类，明确每</text><text x="438" y="347" font-size="19" fill="#2B211B">项是否必须立即整改。</text><circle cx="405" cy="401" r="18" fill="#3F7457"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">每项写明问题位置、责任人、整改期限、复验</text><text x="438" y="435" font-size="19" fill="#2B211B">方式和未完成处理办法。</text><circle cx="405" cy="489" r="18" fill="#3F7457"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">对已完成项逐项复验并签字，不以“整体看着</text><text x="438" y="523" font-size="19" fill="#2B211B">差不多”替代。</text><circle cx="405" cy="577" r="18" fill="#3F7457"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">按合同和当地法律协商尾款支付条件，避免先</text><text x="438" y="611" font-size="19" fill="#2B211B">付清再被动报修。</text><circle cx="405" cy="665" r="18" fill="#3F7457"/><text x="405" y="672" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6</text><text x="438" y="672" font-size="19" fill="#2B211B">保存最终清单、复验照片和付款凭证。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">安全和功能类未了项已清零。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">确需保留的项目均有书面责任</text><text x="922" y="350" font-size="18" fill="#2B211B">、期限和复验安排。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">尾款支付条件与合同和复验结</text><text x="922" y="442" font-size="18" fill="#2B211B">果一致。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">最终清单、复验记录和付款凭</text><text x="922" y="534" font-size="18" fill="#2B211B">证完整。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">安全或功能问题未解决时拒绝按“</text><text x="892" y="645" font-size="17" fill="#7A2E2E">已完工”签收。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">要求书面明确整改责任、期限和复</text><text x="892" y="695" font-size="17" fill="#7A2E2E">验方式。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">按合同和当地法律协商暂缓支付对</text><text x="892" y="745" font-size="17" fill="#7A2E2E">应款项，必要时请专业机构或律师</text><text x="892" y="770" font-size="17" fill="#7A2E2E">介入。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：尾款支付前完成清零或书面闭环。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

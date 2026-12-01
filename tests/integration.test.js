@@ -88,6 +88,11 @@ test('认证、租户隔离、知识、文件、备份和 Key 加密端到端', 
   boot = await a.request('GET', '/api/bootstrap');
   assert.equal(boot.json.data.project_data.phases.length, 12);
   const phaseId = boot.json.data.project_data.phases[0].id;
+  await a.request('POST', '/api/checkpoints', { phase_id: phaseId, title: '报价单与合同一致', standard: '测试' });
+  const guideBoot = await a.request('GET', '/api/bootstrap');
+  const guided = guideBoot.json.data.project_data.phases.flatMap(p => p.checkpoints).find(c => c.title === '报价单与合同一致');
+  assert.ok(guided.guide?.steps?.length >= 4);
+  assert.match(guided.guide.diagram, /^\/guides\//);
 
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
   const fp = await a.request('POST', '/api/floorplans', { title: '测试户型', images: [png] });

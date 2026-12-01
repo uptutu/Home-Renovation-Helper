@@ -7,7 +7,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA busy_timeout = 5000;');
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS checkpoints (
   standard TEXT DEFAULT '',
   tutorial TEXT DEFAULT '',
   image TEXT DEFAULT '',
+  guide_json TEXT DEFAULT '',
   sort INTEGER DEFAULT 0,
   created_by INTEGER REFERENCES users(id)
 );
@@ -408,6 +409,10 @@ function migrate() {
   if (current >= SCHEMA_VERSION) return;
   db.exec('BEGIN IMMEDIATE');
   try {
+    if (current < 2) {
+      const cols = db.prepare('PRAGMA table_info(checkpoints)').all();
+      if (!cols.some(c => c.name === 'guide_json')) db.exec("ALTER TABLE checkpoints ADD COLUMN guide_json TEXT DEFAULT ''");
+    }
     db.prepare('INSERT INTO schema_meta(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('version', String(SCHEMA_VERSION));
     seedProviderPresets();
     seedSettings();

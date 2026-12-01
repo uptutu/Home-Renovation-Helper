@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#6E7D5B"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">涂料（油工） · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">平整度（手电斜照）</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">白天和夜间各检查一次墙面，夜间用手电平行斜照识别波浪、砂眼、流坠和修补痕迹。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#6E7D5B">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 强光手电或手机灯</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 2m靠尺</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 美纹纸</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#6E7D5B">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄白天墙面整体状态。</text><text x="82" y="513" font-size="17" fill="#4A3B32">• 拍摄夜间手电斜照下的波浪</text><text x="82" y="538" font-size="17" fill="#4A3B32">和修补痕迹。</text><text x="82" y="563" font-size="17" fill="#4A3B32">• 拍摄砂眼、流坠和起皮特写</text><text x="82" y="588" font-size="17" fill="#4A3B32">。</text><text x="82" y="613" font-size="17" fill="#4A3B32">• 保存整改前后同角度对比照</text><text x="82" y="638" font-size="17" fill="#4A3B32">片。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#6E7D5B">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#6E7D5B"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">白天先检查全屋墙面和顶面，标记明显波浪、</text><text x="438" y="259" font-size="19" fill="#2B211B">色差和修补处。</text><circle cx="405" cy="313" r="18" fill="#6E7D5B"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">夜间关闭主灯，用手电贴近墙面平行斜照，逐</text><text x="438" y="347" font-size="19" fill="#2B211B">面检查凹凸和刷痕。</text><circle cx="405" cy="401" r="18" fill="#6E7D5B"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">检查砂眼、针孔、流坠、起皮和明显接痕。</text><circle cx="405" cy="489" r="18" fill="#6E7D5B"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">墙面干燥后用干净纸巾轻擦，观察是否异常掉</text><text x="438" y="523" font-size="19" fill="#2B211B">粉。</text><circle cx="405" cy="577" r="18" fill="#6E7D5B"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">把问题位置、范围和照片写入整改清单，修补</text><text x="438" y="611" font-size="19" fill="#2B211B">后再用同样光线复验。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">墙面无明显波浪、砂眼、流坠</text><text x="922" y="258" font-size="18" fill="#2B211B">和异常掉粉。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">夜间斜照下无影响观感的凹凸</text><text x="922" y="350" font-size="18" fill="#2B211B">和修补痕迹。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">修补处与周边基层和漆面过渡</text><text x="922" y="442" font-size="18" fill="#2B211B">自然。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">局部缺陷要求打磨补腻子后重刷。</text><text x="892" y="645" font-size="17" fill="#7A2E2E">异常粉化时先查明材料和施工原因</text><text x="892" y="670" font-size="17" fill="#7A2E2E">，再决定是否局部或整面返工。</text><text x="892" y="695" font-size="17" fill="#7A2E2E">未复验合格前不签油工验收单。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：油工完工后、安装收口前完成，夜间至少复查一次。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

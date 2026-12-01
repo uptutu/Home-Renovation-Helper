@@ -22,6 +22,7 @@ test('旧数据库可幂等迁移到指定 Owner', { timeout: 30000 }, () => {
     assert.equal(db.prepare('SELECT COUNT(*) c FROM phases WHERE project_id=?').get(project.id).c, 12);
     assert.equal(db.prepare('SELECT COUNT(*) c FROM prep_items WHERE project_id=?').get(project.id).c, 40);
     assert.equal(db.prepare('SELECT COUNT(*) c FROM checkpoints WHERE project_id=?').get(project.id).c, 43);
+    assert.equal(db.prepare("SELECT COUNT(*) c FROM checkpoints WHERE project_id=? AND guide_json!=''").get(project.id).c, 43);
     assert.equal(db.prepare('SELECT COUNT(*) c FROM products WHERE project_id=?').get(project.id).c, 41);
     assert.equal(db.prepare("SELECT is_system_admin FROM users WHERE email='migrate@example.com'").get().is_system_admin, 1);
     db.close();

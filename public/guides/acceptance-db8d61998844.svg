@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#2F6B8A"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">水电改造 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">给水打压测试</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">由合格水电工排气、加压并逐口查漏，按0.8MPa稳压30分钟、压降≤0.05MPa的合同基线验收；具体</text><text x="82" y="225" font-size="20" fill="#5A4A40">按当地规范和设计调整。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#2F6B8A">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#2F6B8A" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 试压泵</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 合格压力表</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 干燥纸巾或毛巾</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 卷尺</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#2F6B8A">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#2F6B8A" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄压力表初始读数和计时</text><text x="82" y="513" font-size="17" fill="#4A3B32">开始状态。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄30分钟后的压力表读</text><text x="82" y="563" font-size="17" fill="#4A3B32">数。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 拍摄接头查漏和冷热水标识</text><text x="82" y="613" font-size="17" fill="#4A3B32">。</text><text x="82" y="638" font-size="17" fill="#4A3B32">• 保存试压记录及双方签字页</text><text x="82" y="663" font-size="17" fill="#4A3B32">。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#2F6B8A">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#2F6B8A" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#2F6B8A"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">打压前检查水管、接头、堵头和阀门安装是否</text><text x="438" y="259" font-size="19" fill="#2B211B">完整，冷热水标识是否清楚。</text><circle cx="405" cy="313" r="18" fill="#2F6B8A"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">打开各堵头排气，直到稳定出水，避免空气影</text><text x="438" y="347" font-size="19" fill="#2B211B">响压力读数。</text><circle cx="405" cy="401" r="18" fill="#2F6B8A"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">按设计或产品要求缓慢加压至0.8MPa，</text><text x="438" y="435" font-size="19" fill="#2B211B">关闭试压泵并开始计时。</text><circle cx="405" cy="489" r="18" fill="#2F6B8A"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">稳压30分钟，记录开始和结束压力、环境温</text><text x="438" y="523" font-size="19" fill="#2B211B">度及压力表位置。</text><circle cx="405" cy="577" r="18" fill="#2F6B8A"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">用干燥纸巾或手电逐处检查热熔接头、弯头、</text><text x="438" y="611" font-size="19" fill="#2B211B">三通和阀门接口是否渗湿。</text><circle cx="405" cy="665" r="18" fill="#2F6B8A"/><text x="405" y="672" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6</text><text x="438" y="672" font-size="19" fill="#2B211B">压降不超过0.05MPa且无渗漏后，双方</text><text x="438" y="699" font-size="19" fill="#2B211B">签字确认，再允许封槽。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">试验压力、稳压时间和压降满</text><text x="922" y="258" font-size="18" fill="#2B211B">足设计及当地规范，常见合同</text><text x="922" y="284" font-size="18" fill="#2B211B">基线为0.8MPa/30m</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">所有接口无渗水、无持续压力</text><text x="922" y="350" font-size="18" fill="#2B211B">下降。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">试压记录有时间、压力、位置</text><text x="922" y="442" font-size="18" fill="#2B211B">和双方确认。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">水路试压由合格专业人员操作</text><text x="922" y="534" font-size="18" fill="#2B211B">。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">发现渗漏或压降超限时停止封槽。</text><text x="892" y="645" font-size="17" fill="#7A2E2E">由施工方定位漏点、整改并重新完</text><text x="892" y="670" font-size="17" fill="#7A2E2E">整试压。</text><text x="892" y="695" font-size="17" fill="#7A2E2E">不接受只补压不查漏的验收方式。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：水电封槽前完成，合格后才可隐蔽。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

@@ -8,6 +8,7 @@ const { LEGACY_DB_PATH, DATA_DIR } = require('./config');
 const auth = require('./auth');
 const tenancy = require('./tenancy');
 const { saveBuffer } = require('./files');
+const { guidePayload } = require('./acceptance-assets');
 
 function parseArgs() {
   const out = { email: '', name: 'alex', password: process.env.ALEX_PASSWORD || '', admin: true };
@@ -140,8 +141,10 @@ async function main() {
     const checkpointMap = new Map();
     for (const old of legacy.prepare('SELECT * FROM checkpoints ORDER BY id').all()) if (phaseMap.has(old.phase_id)) {
       const image = importOldFile(old.image, newProjectId, user.id);
-      const r = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,sort,created_by) VALUES (?,?,?,?,?,?,?,?)')
-        .run(newProjectId, phaseMap.get(old.phase_id), old.title, old.standard || '', old.tutorial || '', image, old.sort || 0, user.id);
+      const guide = guidePayload(old.title);
+      const r = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(newProjectId, phaseMap.get(old.phase_id), old.title, old.standard || '', old.tutorial || '', image,
+          guide ? JSON.stringify(guide) : '', old.sort || 0, user.id);
       checkpointMap.set(old.id, Number(r.lastInsertRowid));
     }
     const recordMap = new Map();

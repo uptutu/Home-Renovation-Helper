@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#4F7A63"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">暖通 + 封窗 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">地暖打压与保压</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">地暖盘管隐蔽前和回填期间都要保持规定压力，由合格暖通人员按设计压力试压并全程留证。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#4F7A63">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#4F7A63" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 暖通试压泵</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 压力表</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 卷尺</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#4F7A63">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#4F7A63" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄盘管弯曲、固定和分集</text><text x="82" y="513" font-size="17" fill="#4A3B32">水器。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄试压压力表和计时状态</text><text x="82" y="563" font-size="17" fill="#4A3B32">。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 拍摄回填期间保压状态。</text><text x="82" y="613" font-size="17" fill="#4A3B32">• 保存最终压力复核记录和回</text><text x="82" y="638" font-size="17" fill="#4A3B32">路图。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#4F7A63">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#4F7A63" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#4F7A63"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">检查盘管、分集水器、接头和固定是否完好，</text><text x="438" y="259" font-size="19" fill="#2B211B">管道无死折、压扁或破损。</text><circle cx="405" cy="313" r="18" fill="#4F7A63"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">由暖通人员按设计压力排气、加压并稳压，记</text><text x="438" y="347" font-size="19" fill="#2B211B">录初始压力和保压时间。</text><circle cx="405" cy="401" r="18" fill="#4F7A63"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">逐回路检查接口和管道是否渗漏，核对回路编</text><text x="438" y="435" font-size="19" fill="#2B211B">号与房间对应关系。</text><circle cx="405" cy="489" r="18" fill="#4F7A63"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">回填施工时保持规定压力，现场观察压力表，</text><text x="438" y="523" font-size="19" fill="#2B211B">发现掉压立即停工查漏。</text><circle cx="405" cy="577" r="18" fill="#4F7A63"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">回填完成后再次核对压力，铺砖或铺地板前做</text><text x="438" y="611" font-size="19" fill="#2B211B">最终压力复核。</text><circle cx="405" cy="665" r="18" fill="#4F7A63"/><text x="405" y="672" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6</text><text x="438" y="672" font-size="19" fill="#2B211B">保存试压、回填保压和最终复核三组照片及记</text><text x="438" y="699" font-size="19" fill="#2B211B">录。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">盘管无破损、死折，回路编号</text><text x="922" y="258" font-size="18" fill="#2B211B">清楚。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">试压和保压压力、时长符合设</text><text x="922" y="350" font-size="18" fill="#2B211B">计及当地规范。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">回填全过程无异常掉压，最终</text><text x="922" y="442" font-size="18" fill="#2B211B">复核合格。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">操作和判定由合格暖通专业人</text><text x="922" y="534" font-size="18" fill="#2B211B">员完成。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">回填中发现掉压立即停止施工并查</text><text x="892" y="645" font-size="17" fill="#7A2E2E">找漏点。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">破损管道按厂家和设计要求更换或</text><text x="892" y="695" font-size="17" fill="#7A2E2E">修复，不简单遮盖。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">整改后重新试压并完成保压记录。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：盘管隐蔽前试压，回填期间持续保压，铺装前最终复核。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

@@ -4,6 +4,7 @@ const files = require('../files');
 const knowledge = require('../knowledge');
 const ai = require('../ai');
 const v = require('../validation');
+const { guidePayload } = require('../acceptance-assets');
 const { route, ok, requireCurrentProject } = require('../http');
 
 function pid(ctx) { return requireCurrentProject(ctx).id; }
@@ -89,8 +90,10 @@ route('POST', '/api/checkpoints', async ctx => {
   const projectId = pid(ctx); phase(projectId, Number(ctx.body.phase_id));
   let image = ctx.body.image || '';
   if (/^data:/.test(image)) image = files.saveDataUrl(image, { projectId, userId: ctx.user.id }).url;
-  db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,sort,created_by) VALUES (?,?,?,?,?,?,99,?)')
-    .run(projectId, ctx.body.phase_id, ctx.body.title || '新验收项', ctx.body.standard || '', ctx.body.tutorial || '', image, ctx.user.id);
+  const autoGuide = guidePayload(ctx.body.title || '');
+  db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,99,?)')
+    .run(projectId, ctx.body.phase_id, ctx.body.title || '新验收项', ctx.body.standard || '', ctx.body.tutorial || '', image,
+      ctx.body.guide ? JSON.stringify(ctx.body.guide) : (autoGuide ? JSON.stringify(autoGuide) : ''), ctx.user.id);
   ok(ctx.res, {});
 });
 

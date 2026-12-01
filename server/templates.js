@@ -1,5 +1,6 @@
 const { db } = require('./db');
 const { transaction } = require('./tenancy');
+const { guidePayload } = require('./acceptance-assets');
 
 const TEMPLATE_VERSION = '2026-12-standard-v1';
 
@@ -98,7 +99,11 @@ function applyStandardTemplate(projectId, userId) {
       const phaseId = Number(r.lastInsertRowid);
       phaseIds[p.name] = phaseId;
       p.prep.forEach((t, j) => db.prepare('INSERT INTO prep_items(project_id,phase_id,title,sort,created_by) VALUES (?,?,?,?,?)').run(projectId, phaseId, t, j, userId));
-      p.checks.forEach((c, j) => db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,sort,created_by) VALUES (?,?,?,?,?,?)').run(projectId, phaseId, c[0], c[1], j, userId));
+      p.checks.forEach((c, j) => {
+        const guide = guidePayload(c[0]);
+        db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?)')
+          .run(projectId, phaseId, c[0], c[1], guide ? JSON.stringify(guide) : '', j, userId);
+      });
     });
     const ins = db.prepare(`INSERT INTO products(project_id,category,name,spec_hint,qty,unit,price_lo,price_hi,stage_id,lead_days,tips,custom,created_by)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);

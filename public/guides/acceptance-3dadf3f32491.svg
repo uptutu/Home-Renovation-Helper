@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#A63F32"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">准备期 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">付款节点为 3331</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">把付款绑定到验收结果，而不是绑定到日历时间；开工、水电、泥木和竣工四段按30%、30%、30%、10%</text><text x="82" y="225" font-size="20" fill="#5A4A40">执行。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#A63F32">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#A63F32" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 合同付款条款</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 施工进度表</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 阶段验收记录</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 收款账户信息</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#A63F32">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#A63F32" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄付款比例和触发条件条</text><text x="82" y="513" font-size="17" fill="#4A3B32">款。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄尾款支付条件及收款账</text><text x="82" y="563" font-size="17" fill="#4A3B32">户页。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 保存双方确认的进度与验收</text><text x="82" y="613" font-size="17" fill="#4A3B32">节点表。</text><text x="82" y="638" font-size="17" fill="#4A3B32">• 保存每期验收单和付款凭证</text><text x="82" y="663" font-size="17" fill="#4A3B32">。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#A63F32">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#A63F32" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#A63F32"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">在合同中找到付款比例、触发条件和收款账户</text><text x="438" y="259" font-size="19" fill="#2B211B">，逐条确认是否为30%、30%、30%、</text><text x="438" y="286" font-size="19" fill="#2B211B">10%。</text><circle cx="405" cy="313" r="18" fill="#A63F32"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">为前三期分别写明前置验收：开工条件、水电</text><text x="438" y="347" font-size="19" fill="#2B211B">隐蔽验收、泥木节点验收，避免只写“第多少</text><text x="438" y="374" font-size="19" fill="#2B211B">天”。</text><circle cx="405" cy="401" r="18" fill="#A63F32"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">约定验收不合格时先整改复验，未完成约定项</text><text x="438" y="435" font-size="19" fill="#2B211B">目不进入下一期付款。</text><circle cx="405" cy="489" r="18" fill="#A63F32"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">把10%尾款对应到竣工复验、资料移交和未</text><text x="438" y="523" font-size="19" fill="#2B211B">了项处理完成，不移作提前进度款。</text><circle cx="405" cy="577" r="18" fill="#A63F32"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">核对每次付款金额、票据和合同主体，保存付</text><text x="438" y="611" font-size="19" fill="#2B211B">款凭证。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">四期比例合计100%，且与</text><text x="922" y="258" font-size="18" fill="#2B211B">3331一致。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">每期付款都有明确的验收或交</text><text x="922" y="350" font-size="18" fill="#2B211B">付前提。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">尾款10%保留至竣工复验之</text><text x="922" y="442" font-size="18" fill="#2B211B">后支付。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">要求把按时间付款改为按验收结果</text><text x="892" y="645" font-size="17" fill="#7A2E2E">付款。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">对缺少验收前提的条款签署补充约</text><text x="892" y="695" font-size="17" fill="#7A2E2E">定。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">尾款被要求提前支付时，书面说明</text><text x="892" y="745" font-size="17" fill="#7A2E2E">风险并协商调整。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：签约前确定，每次付款前复核。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

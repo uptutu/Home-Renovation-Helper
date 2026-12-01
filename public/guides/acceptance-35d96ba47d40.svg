@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#6E7D5B"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">涂料（油工） · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">无色差无开裂</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">核对乳胶漆批次和施工记录，在自然光与夜间灯光下检查色差、开裂、起皮和修补边界。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#6E7D5B">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 乳胶漆批次记录</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 手电筒</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 手机或相机</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 美纹纸</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#6E7D5B">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄乳胶漆包装、色号和批</text><text x="82" y="513" font-size="17" fill="#4A3B32">次标签。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄自然光下的墙面整体颜</text><text x="82" y="563" font-size="17" fill="#4A3B32">色。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 拍摄夜间灯光下的色差和修</text><text x="82" y="613" font-size="17" fill="#4A3B32">补处。</text><text x="82" y="638" font-size="17" fill="#4A3B32">• 拍摄开裂、起皮和整改后状</text><text x="82" y="663" font-size="17" fill="#4A3B32">态。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#6E7D5B">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#6E7D5B" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#6E7D5B"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">核对乳胶漆品牌、型号、色号和批次，确认调</text><text x="438" y="259" font-size="19" fill="#2B211B">色和施工记录完整。</text><circle cx="405" cy="313" r="18" fill="#6E7D5B"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">在自然光下逐面比较相邻墙面和同房间不同墙</text><text x="438" y="347" font-size="19" fill="#2B211B">面的颜色。</text><circle cx="405" cy="401" r="18" fill="#6E7D5B"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">夜间开灯后再检查一次，识别灯光下更明显的</text><text x="438" y="435" font-size="19" fill="#2B211B">色差和修补痕迹。</text><circle cx="405" cy="489" r="18" fill="#6E7D5B"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">检查墙角、接缝、开槽和修补处是否有细裂纹</text><text x="438" y="523" font-size="19" fill="#2B211B">、起皮或脱落。</text><circle cx="405" cy="577" r="18" fill="#6E7D5B"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">保留同批次原漆和批次标签，修补时按厂家建</text><text x="438" y="611" font-size="19" fill="#2B211B">议操作并复验。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">同房间墙面无明显色差和刷痕</text><text x="922" y="258" font-size="18" fill="#2B211B">。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">无开裂、起皮、脱落和露底。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">修补处颜色与肌理尽量接近原</text><text x="922" y="442" font-size="18" fill="#2B211B">墙面。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">剩余原漆和批次信息已留存。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">明显色差要求查清批次和施工原因</text><text x="892" y="645" font-size="17" fill="#7A2E2E">，必要时整面重刷。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">开裂起皮区域要求铲除至稳定基层</text><text x="892" y="695" font-size="17" fill="#7A2E2E">后修补。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">保留原漆，避免不同批次随意补刷</text><text x="892" y="745" font-size="17" fill="#7A2E2E">造成二次色差。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：油工验收时完成，安装完成后补查磕碰和修补。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

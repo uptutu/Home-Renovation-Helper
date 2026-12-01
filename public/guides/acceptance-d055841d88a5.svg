@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#A63F32"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">准备期 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">质保条款</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">把整体质保2年、防水质保5年、起算时间、响应时限和保修范围写清楚，并核对当地法规是否有更高要求。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#A63F32">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#A63F32" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 合同质保条款</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 当地住宅装修法规或物业要</text><text x="82" y="368" font-size="17" fill="#4A3B32">求</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 保修单模板</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#A63F32">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#A63F32" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄质保期限和起算条件条</text><text x="82" y="513" font-size="17" fill="#4A3B32">款。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄售后联系人和响应时限</text><text x="82" y="563" font-size="17" fill="#4A3B32">条款。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 保存双方签章的保修承诺或</text><text x="82" y="613" font-size="17" fill="#4A3B32">保修卡样张。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#A63F32">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#A63F32" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#A63F32"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">找到质保期限条款，核对整体工程是否为2年</text><text x="438" y="259" font-size="19" fill="#2B211B">、防水工程是否为5年。</text><circle cx="405" cy="313" r="18" fill="#A63F32"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">确认质保从竣工验收合格之日还是其他日期起</text><text x="438" y="347" font-size="19" fill="#2B211B">算，避免写成材料进场日。</text><circle cx="405" cy="401" r="18" fill="#A63F32"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">写明报修渠道、响应时限、上门时限和紧急漏</text><text x="438" y="435" font-size="19" fill="#2B211B">水处理流程。</text><circle cx="405" cy="489" r="18" fill="#A63F32"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">区分材料厂家保修、施工方保修和业主自购项</text><text x="438" y="523" font-size="19" fill="#2B211B">目责任，防止互相推诿。</text><circle cx="405" cy="577" r="18" fill="#A63F32"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">约定保修卡、竣工资料和维修记录在交付时移</text><text x="438" y="611" font-size="19" fill="#2B211B">交，并明确维修后的再保修方式。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">合同明确整体质保2年、防水</text><text x="922" y="258" font-size="18" fill="#2B211B">质保5年。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">质保起算日、范围和责任主体</text><text x="922" y="350" font-size="18" fill="#2B211B">清楚。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">有可执行的报修响应时限；当</text><text x="922" y="442" font-size="18" fill="#2B211B">地法规或合同要求更长时按更</text><text x="922" y="468" font-size="18" fill="#2B211B">长要求执行。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">要求补充书面质保条款后再签约。</text><text x="892" y="645" font-size="17" fill="#7A2E2E">对只写“按国家规定”但不写具体</text><text x="892" y="670" font-size="17" fill="#7A2E2E">期限和起算日的条款要求细化。</text><text x="892" y="695" font-size="17" fill="#7A2E2E">将防水等高影响项目单独列入保修</text><text x="892" y="720" font-size="17" fill="#7A2E2E">责任表。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：签约前确认，竣工交付时复核保修资料。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

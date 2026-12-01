@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#3D7185"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">防水 + 闭水 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">基层与细部处理</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">防水基层和管根、地漏、阴阳角、门口等细部必须由合格防水施工人员处理，并由物业或专业监理确认关键节点。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#3D7185">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#3D7185" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 手电筒</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 腻子刀</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 卷尺</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#3D7185">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#3D7185" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄基层清理和平整度。</text><text x="82" y="513" font-size="17" fill="#4A3B32">• 拍摄管根、地漏和穿墙孔加</text><text x="82" y="538" font-size="17" fill="#4A3B32">强。</text><text x="82" y="563" font-size="17" fill="#4A3B32">• 拍摄阴阳角圆弧和门口止水</text><text x="82" y="588" font-size="17" fill="#4A3B32">构造。</text><text x="82" y="613" font-size="17" fill="#4A3B32">• 保存材料包装、型号和施工</text><text x="82" y="638" font-size="17" fill="#4A3B32">确认记录。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#3D7185">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#3D7185" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#3D7185"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">核对防水材料品牌、型号和适用范围，确认与</text><text x="438" y="259" font-size="19" fill="#2B211B">合同及产品说明一致。</text><circle cx="405" cy="313" r="18" fill="#3D7185"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">检查基层是否平整、坚实、干净，无浮灰、起</text><text x="438" y="347" font-size="19" fill="#2B211B">砂、空鼓和松散物。</text><circle cx="405" cy="401" r="18" fill="#3D7185"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">检查管根、地漏和穿墙孔是否封堵密实，并完</text><text x="438" y="435" font-size="19" fill="#2B211B">成节点加强处理。</text><circle cx="405" cy="489" r="18" fill="#3D7185"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">检查阴阳角、墙地交界和门口是否按产品体系</text><text x="438" y="523" font-size="19" fill="#2B211B">做圆弧、附加层或止水构造。</text><circle cx="405" cy="577" r="18" fill="#3D7185"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">发现裂缝、孔洞和凹凸不平时先修补，再确认</text><text x="438" y="611" font-size="19" fill="#2B211B">是否可进入大面涂刷。</text><circle cx="405" cy="665" r="18" fill="#3D7185"/><text x="405" y="672" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6</text><text x="438" y="672" font-size="19" fill="#2B211B">拍摄基层和细部处理完成后的状态，双方签字</text><text x="438" y="699" font-size="19" fill="#2B211B">后再覆盖。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">基层坚实、平整、干净，无起</text><text x="922" y="258" font-size="18" fill="#2B211B">砂和空鼓。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">管根、地漏、阴阳角和门口均</text><text x="922" y="350" font-size="18" fill="#2B211B">有连续、完整的加强处理。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">材料与基层、粘结体系匹配，</text><text x="922" y="442" font-size="18" fill="#2B211B">细部无漏刷和翘边。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">关键节点由合格防水人员施工</text><text x="922" y="534" font-size="18" fill="#2B211B">并经物业或专业监理确认。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">基层不合格时暂停涂刷，先完成修</text><text x="892" y="645" font-size="17" fill="#7A2E2E">补。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">细部漏做时要求拆检或补做并重新</text><text x="892" y="695" font-size="17" fill="#7A2E2E">验收。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">对材料不匹配的情况要求厂家或专</text><text x="892" y="745" font-size="17" fill="#7A2E2E">业人员出具处理意见。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：防水大面施工前完成基层和细部验收。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

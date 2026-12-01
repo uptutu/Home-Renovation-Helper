@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#8A5F45"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">全屋定制安装 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">板材对版</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">按合同核对板材品牌、颜色、厚度、封边和环保检测报告，防止安装后才发现材料被替换。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#8A5F45">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#8A5F45" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 定制合同和板材清单</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 游标卡尺</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 检测报告</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#8A5F45">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#8A5F45" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄板材包装和品牌型号。</text><text x="82" y="513" font-size="17" fill="#4A3B32">• 拍摄游标卡尺测量板厚。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄封边、板面和破损位置</text><text x="82" y="563" font-size="17" fill="#4A3B32">。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 保存环保检测报告和批次照</text><text x="82" y="613" font-size="17" fill="#4A3B32">片。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#8A5F45">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#8A5F45" stroke-opacity=".35"/>
+  <circle cx="405" cy="225" r="18" fill="#8A5F45"/><text x="405" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text><text x="438" y="232" font-size="19" fill="#2B211B">核对板材包装、品牌、型号、颜色和批次是否</text><text x="438" y="259" font-size="19" fill="#2B211B">与合同一致。</text><circle cx="405" cy="313" r="18" fill="#8A5F45"/><text x="405" y="320" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text><text x="438" y="320" font-size="19" fill="#2B211B">测量柜体板和背板厚度，合同基线为柜体18</text><text x="438" y="347" font-size="19" fill="#2B211B">mm、背板≥9mm。</text><circle cx="405" cy="401" r="18" fill="#8A5F45"/><text x="405" y="408" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text><text x="438" y="408" font-size="19" fill="#2B211B">检查环保等级检测报告是否对应实际板材，合</text><text x="438" y="435" font-size="19" fill="#2B211B">同约定ENF等级时需有可核对报告。</text><circle cx="405" cy="489" r="18" fill="#8A5F45"/><text x="405" y="496" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text><text x="438" y="496" font-size="19" fill="#2B211B">检查封边是否完整、无开胶，板面有无划伤、</text><text x="438" y="523" font-size="19" fill="#2B211B">崩角和受潮。</text><circle cx="405" cy="577" r="18" fill="#8A5F45"/><text x="405" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text><text x="438" y="584" font-size="19" fill="#2B211B">将不一致板材拍照并隔离，确认替换后再安装</text><text x="438" y="611" font-size="19" fill="#2B211B">。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="232" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="232" font-size="18" fill="#2B211B">板材品牌、型号、颜色和环保</text><text x="922" y="258" font-size="18" fill="#2B211B">等级与合同一致。</text><text x="892" y="324" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="324" font-size="18" fill="#2B211B">柜体和背板厚度满足合同要求</text><text x="922" y="350" font-size="18" fill="#2B211B">，常见基线为18mm和≥9</text><text x="922" y="376" font-size="18" fill="#2B211B">mm。</text><text x="892" y="416" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="416" font-size="18" fill="#2B211B">封边完整，板面无明显破损和</text><text x="922" y="442" font-size="18" fill="#2B211B">受潮。</text><text x="892" y="508" font-size="22" fill="#2E6B4F">✓</text><text x="922" y="508" font-size="18" fill="#2B211B">检测报告、批次和实物能够对</text><text x="922" y="534" font-size="18" fill="#2B211B">应。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">材料不符时暂停安装并要求换货。</text><text x="892" y="645" font-size="17" fill="#7A2E2E">封边或板面破损影响使用的要求更</text><text x="892" y="670" font-size="17" fill="#7A2E2E">换。</text><text x="892" y="695" font-size="17" fill="#7A2E2E">无法提供对应检测报告时要求补充</text><text x="892" y="720" font-size="17" fill="#7A2E2E">书面证明。</text>
+
+  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
+  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：定制柜安装前和安装当天材料核对时完成。</text>
+  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

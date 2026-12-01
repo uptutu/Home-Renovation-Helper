@@ -75,9 +75,10 @@ function importProject(buffer, householdId, userId) {
         let image = c.image || '';
         const imageMatch = /^\/api\/files\/(\d+)$/.exec(image);
         if (imageMatch && fileMap.has(Number(imageMatch[1]))) image = `/api/files/${fileMap.get(Number(imageMatch[1]))}`;
-        const cr = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,sort,created_by) VALUES (?,?,?,?,?,?,?,?)')
+        const cr = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,?,?)')
           .run(projectId, r.lastInsertRowid, v.text(c.title, '验收项', { required: true, max: 500 }),
             v.text(c.standard, '合格标准', { max: 10000 }), v.text(c.tutorial, '验收教程', { max: 20000 }), image,
+            c.guide ? JSON.stringify(c.guide) : (c.guide_json || ''),
             v.num(c.sort, '验收项排序', { integer: true, min: 0, max: 100000 }), userId);
         for (const rec of c.records || []) {
           const rr = db.prepare('INSERT INTO checkpoint_records(project_id,checkpoint_id,user_id,result,note,created_at) VALUES (?,?,?,?,?,?)')

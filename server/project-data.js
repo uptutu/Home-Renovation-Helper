@@ -34,6 +34,7 @@ function fullProjectData(projectId, userId) {
     prep: db.prepare('SELECT * FROM prep_items WHERE project_id=? AND phase_id=? ORDER BY sort,id').all(projectId, p.id),
     checkpoints: db.prepare('SELECT * FROM checkpoints WHERE project_id=? AND phase_id=? ORDER BY sort,id').all(projectId, p.id).map(c => ({
       ...c,
+      guide: c.guide_json ? JSON.parse(c.guide_json) : null,
       records: db.prepare(`SELECT r.*,u.name AS user_name,u.color AS user_color FROM checkpoint_records r LEFT JOIN users u ON u.id=r.user_id
         WHERE r.project_id=? AND r.checkpoint_id=? ORDER BY r.id DESC`).all(projectId, c.id).map(r => ({
         ...r,
