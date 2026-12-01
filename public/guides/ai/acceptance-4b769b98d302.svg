@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <g transform="translate(40,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">1</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="20" y="65" width="200" height="35" rx="5" fill="#A27B55" fill-opacity=".3"/><rect x="85" y="72" width="70" height="20" rx="10" fill="#F7F3EA"/><circle cx="120" cy="82" r="6" fill="#526B51"/><path d="M35 120h170M35 110v20M205 110v20"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">靠尺检查</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">2</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="60" width="190" height="55" rx="6" fill="#F7F3EA"/><path d="M45 60v25M65 60v18M85 60v25M105 60v18M125 60v25M145 60v18M165 60v25M185 60v18"/><path d="M35 135h170M35 125v20M205 125v20"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">塞尺量缝</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(40,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">3</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M25 55h190l-35 120H60z" fill="#FFFDF8"/><circle cx="120" cy="145" r="18" fill="#F7F3EA"/><path d="M70 80l35 35M120 75l10 45M170 80l-35 35" stroke="#7DA6B5"/><path d="M105 140l15 10 15-10"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">泼水测坡</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">4</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="25" width="190" height="150" fill="#FFFDF8"/><path d="M25 90h190M90 25v150"/><rect x="105" y="55" width="80" height="65" fill="#A63F32" fill-opacity=".15"/><path d="M120 75l50 30M170 75l-50 30" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">标记高低</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </svg>

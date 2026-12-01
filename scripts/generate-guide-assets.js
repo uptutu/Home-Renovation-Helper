@@ -57,17 +57,17 @@ function buildSvg(guide) {
   const tools = (guide.tools || []).slice(0, 6);
   let stepSvg = '';
   steps.forEach((s, i) => {
-    const y = 232 + i * 88;
-    stepSvg += `<circle cx="405" cy="${y - 7}" r="18" fill="${accent}"/><text x="405" y="${y}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${i + 1}</text>`;
-    stepSvg += textLines([s], 438, y, 390, 19, 27, '#2B211B', 3);
+    const y = 318 + i * 74;
+    stepSvg += `<circle cx="405" cy="${y - 7}" r="17" fill="${accent}"/><text x="405" y="${y}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${i + 1}</text>`;
+    stepSvg += textLines([s], 438, y, 390, 17, 24, '#2B211B', 2);
   });
   let criteriaSvg = '';
   criteria.forEach((s, i) => {
-    const y = 232 + i * 92;
-    criteriaSvg += `<text x="892" y="${y}" font-size="22" fill="#2E6B4F">✓</text>`;
-    criteriaSvg += textLines([s], 922, y, 250, 18, 26, '#2B211B', 3);
+    const y = 318 + i * 70;
+    criteriaSvg += `<text x="892" y="${y}" font-size="21" fill="#2E6B4F">✓</text>`;
+    criteriaSvg += textLines([s], 922, y, 250, 17, 24, '#2B211B', 2);
   });
-  let failSvg = textLines(fails, 892, 620, 270, 17, 25, '#7A2E2E', 7);
+  let failSvg = textLines(fails, 892, 620, 270, 17, 25, '#7A2E2E', 5);
   let photoSvg = textLines(photos.map(x => '• ' + x), 82, 488, 250, 17, 25, '#4A3B32', 10);
   let toolSvg = textLines(tools.map(x => '• ' + x), 82, 318, 250, 17, 25, '#4A3B32', 4);
 
@@ -96,9 +96,9 @@ function buildSvg(guide) {
   ${sectionTitle('不合格处理', 882, 590, '#8A3A34')}
   ${failSvg}
 
-  <line x1="82" y1="796" x2="1118" y2="796" stroke="#E5DED3"/>
-  <text x="82" y="832" font-size="17" fill="#6B5A4E">决策死线：${esc(guide.deadline || '按现场工序与合同节点执行')}</text>
-  <text x="1118" y="832" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  <line x1="82" y1="790" x2="1118" y2="790" stroke="#E5DED3"/>
+  ${textLines(['决策死线：' + (guide.deadline || '按现场工序与合同节点执行')], 82, 822, 900, 17, 25, '#6B5A4E', 2)}
+  <text x="1118" y="875" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
   </svg>`;
 }
 

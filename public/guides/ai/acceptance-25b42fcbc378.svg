@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <g transform="translate(40,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">1</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="35" y="55" width="170" height="90" rx="10" fill="#FFFDF8"/><rect x="55" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><rect x="105" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><rect x="155" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><path d="M65 90h15M115 110h15M165 90h15"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">逐灯点亮</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">2</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="35" y="55" width="170" height="90" rx="10" fill="#FFFDF8"/><rect x="55" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><rect x="105" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><rect x="155" y="75" width="35" height="50" rx="5" fill="#F7F3EA"/><path d="M65 90h15M115 110h15M165 90h15"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">多控逻辑</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(40,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">3</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="55" y="35" width="130" height="100" rx="10" fill="#FFFDF8"/><path d="M85 135v30M155 135v30M120 135v40"/><path d="M25 60l20 10M25 100l20-10M215 60l-20 10M215 100l-20-10" stroke="#A63F32"/><path d="M95 65l50 40M145 65l-50 40" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">查频闪</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">4</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="120" cy="105" r="70" fill="#FFFDF8"/><path d="M120 105V55M120 105l40 25M95 20h50M120 20v15"/><circle cx="120" cy="105" r="7" fill="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">温升复测</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </svg>

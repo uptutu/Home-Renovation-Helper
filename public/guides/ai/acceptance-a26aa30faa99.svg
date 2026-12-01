@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <g transform="translate(40,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">1</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M45 175V25h110v150z" fill="#FFFDF8"/><path d="M155 25l45 35v115h-45z" fill="#F7F3EA"/><circle cx="135" cy="105" r="7" fill="#A63F32"/><path d="M200 175c-35 0-55-20-55-55" stroke="#A63F32" stroke-dasharray="8 8"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">核对尺寸</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">2</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M45 175V25h110v150z" fill="#FFFDF8"/><path d="M155 25l45 35v115h-45z" fill="#F7F3EA"/><circle cx="135" cy="105" r="7" fill="#A63F32"/><path d="M200 175c-35 0-55-20-55-55" stroke="#A63F32" stroke-dasharray="8 8"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">反复开合</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(40,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">3</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="60" y="80" width="120" height="95" rx="12" fill="#FFFDF8"/><path d="M85 80V45c0-35 70-35 70 0v35"/><circle cx="120" cy="115" r="15"/><path d="M120 130v25"/><rect x="25" y="35" width="35" height="70" rx="6" fill="#A27B55" fill-opacity=".3"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">锁具合页</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">4</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="105" cy="85" r="55" fill="#F7F3EA"/><path d="M145 125l55 55"/><path d="M75 75l20 25M95 65l20 30M115 60l15 35" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">门套收口</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </svg>

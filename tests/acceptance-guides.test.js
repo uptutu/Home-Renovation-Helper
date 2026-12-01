@@ -25,10 +25,17 @@ test('43 个验收项都有完整原创验收方案', () => {
     assert.ok(g.deadline.length >= 4);
     assert.ok(g.source_refs.length >= 1);
     const payload = guidePayload(title);
+    assert.equal(payload.version, 2);
     assert.equal(payload.diagram, guideDiagramPath(title));
-    assert.match(payload.diagram, /^\/guides\/acceptance-[a-f0-9]{12}\.svg$/);
-    const asset = path.join(__dirname, '..', 'public', 'guides', path.basename(payload.diagram));
+    assert.match(payload.diagram, /^\/guides\/ai\/acceptance-[a-f0-9]{12}\.(jpg|svg)$/);
+    assert.match(payload.fallback_diagram, /^\/guides\/acceptance-[a-f0-9]{12}\.svg$/);
+    const asset = path.join(__dirname, '..', 'public', 'guides', 'ai', path.basename(payload.diagram));
+    const fallback = path.join(__dirname, '..', 'public', 'guides', path.basename(payload.fallback_diagram));
     assert.ok(fs.existsSync(asset), `缺少验收示意图: ${title}`);
-    assert.match(fs.readFileSync(asset, 'utf8'), /^<svg/);
+    assert.ok(fs.statSync(asset).size > 1000);
+    if (asset.endsWith('.jpg')) assert.equal(fs.readFileSync(asset).subarray(0, 2).toString('hex'), 'ffd8');
+    else assert.match(fs.readFileSync(asset, 'utf8'), /^<svg/);
+    assert.ok(fs.existsSync(fallback), `缺少 SVG 备用验收示意图: ${title}`);
+    assert.match(fs.readFileSync(fallback, 'utf8'), /^<svg/);
   }
 });

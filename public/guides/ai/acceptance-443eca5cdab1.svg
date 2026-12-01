@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <g transform="translate(40,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">1</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="25" width="190" height="150" fill="#FFFDF8"/><path d="M25 75h190M25 125h190M88 25v150M153 25v150"/><circle cx="120" cy="100" r="28" stroke="#A63F32" stroke-dasharray="8 8"/><path d="M105 85l30 30M135 85l-30 30" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">对照排版</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">2</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="60" width="190" height="55" rx="6" fill="#F7F3EA"/><path d="M45 60v25M65 60v18M85 60v25M105 60v18M125 60v25M145 60v18M165 60v25M185 60v18"/><path d="M35 135h170M35 125v20M205 125v20"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">量缝宽</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(40,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">3</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M45 175V45h130v130"/><path d="M45 105h130M105 45v130"/><rect x="105" y="105" width="55" height="55" fill="#A27B55" fill-opacity=".2"/><path d="M160 160l25 25"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">检查方正</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">4</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M45 35h130v100H45z" fill="#FFFDF8"/><circle cx="65" cy="55" r="8"/><path d="M85 70h70M85 95h50"/><path d="M175 135l35 35M210 135l-35 35" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">标记崩边</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </svg>

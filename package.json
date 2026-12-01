@@ -16,6 +16,8 @@
     "admin:grant": "node server/admin-grant.js",
     "reset-password": "node server/reset-password.js",
     "guides:sync": "node server/sync-acceptance-guides.js",
-    "guides:build": "node scripts/generate-guide-assets.js"
+    "guides:build": "node scripts/generate-guide-assets.js",
+    "guides:vector": "node scripts/generate-vector-guide-assets.js",
+    "guides:verify": "python scripts/verify-acceptance-images.py"
   }
 }

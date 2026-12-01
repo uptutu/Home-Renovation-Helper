@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <g transform="translate(40,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">1</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="25" width="190" height="150" fill="#FFFDF8"/><path d="M25 175h190M55 25v150M105 25v150M155 25v150"/><path d="M215 20L90 160" stroke="#A27B55" stroke-width="12" stroke-opacity=".35"/><path d="M120 75l25 20-15 25" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">自然光找平</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,35)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">2</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M35 75h100v50H35z" fill="#A27B55" fill-opacity=".3"/><path d="M135 65l35-25v100l-35-25z" fill="#F7F3EA"/><path d="M180 40l45-20M180 75l55 0M180 110l45 20" stroke="#A27B55"/><rect x="25" y="125" width="190" height="45" fill="#FFFDF8"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">手电斜照</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(40,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">3</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="105" cy="85" r="55" fill="#F7F3EA"/><path d="M145 125l55 55"/><path d="M75 75l20 25M95 65l20 30M115 60l15 35" stroke="#A63F32"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">放大查缺陷</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(640,505)">
+    <rect width="520" height="360" rx="24" fill="#FFFDF8" stroke="#DED8CC" stroke-width="3"/>
+    <circle cx="48" cy="48" r="24" fill="#A63F32"/><text x="48" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">4</text>
+    <g transform="translate(140,78) scale(1.0)"><g stroke="#3A2C24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="25" y="35" width="90" height="120" fill="#FFFDF8"/><rect x="125" y="35" width="90" height="120" fill="#FFFDF8"/><path d="M45 70l50 30M45 100l50 30" stroke="#A63F32"/><path d="M145 80l20 20 35-45" stroke="#526B51"/><path d="M120 25v140"/></g></g>
+    <line x1="150" y1="292" x2="370" y2="292" stroke="#DED8CC" stroke-width="2"/>
+    <text x="260" y="330" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="24" font-weight="600" fill="#3A2C24">同角度复验</text>
+    <circle cx="468" cy="48" r="24" fill="#526B51" fill-opacity=".14"/><path d="M457 48l8 8 16-18" stroke="#526B51" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </svg>

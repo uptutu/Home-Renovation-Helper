@@ -4,7 +4,7 @@
 
 # 装修助手
 
-一个支持多用户、多家庭、多项目的家装记录与 AI 顾问系统。后端使用 Node.js 内置 HTTP + SQLite，前端为零框架 SPA。
+<p align="center">家册 · HOME ARCHIVE —— 一个支持多用户、多家庭、多项目的家装记录与 AI 顾问系统。<br>后端使用 Node.js 内置 HTTP + SQLite，前端为零框架 SPA。</p>
 
 ## 已实现
 
@@ -24,6 +24,7 @@
 - Node.js >= 24（使用内置 `node:sqlite`）
 - npm >= 10
 - Docker（可选，用于生产部署）
+- Python 3 + Pillow（可选，仅用于 `guides:verify` 检查图片并生成 contact sheet）
 
 ## 本地运行
 
@@ -72,10 +73,12 @@ npm run kb:import
 
 ## 验收指引
 
-43 个内置验收项均配有原创现场验收方案，包含示意图、工具、步骤、合格线、拍照清单、不合格处理和参考依据。
+43 个内置验收项均配有原创现场验收方案，包含 19 张 AI 动作分镜、24 张原创矢量动作分镜、SVG 备用图、工具、步骤、合格线、拍照清单、不合格处理和参考依据。示意图以 4 格分镜展示工具位置、测量点和操作顺序，文字方案保留在图片下方供精确核对。
 
 ```bash
-npm run guides:build   # 生成 public/guides 下的 SVG 验收示意图
+npm run guides:build   # 生成 public/guides 下的 SVG 备用验收示意图
+npm run guides:vector  # 生成 24 张原创矢量动作分镜
+npm run guides:verify  # 校验 43 张主示意图并生成 contact sheet
 npm run guides:sync    # 将最新方案同步到已有项目
 ```
 

@@ -309,7 +309,7 @@ function renderAcceptanceGuide(c) {
   const list = (items, marker = '•') => (items || []).map(x => `<li><span class="guide-marker">${marker}</span><span>${esc(x)}</span></li>`).join('');
   return `<div class="acceptance-guide">
     <div class="guide-head"><div><span class="tag red">现场验收方案</span><h4>${esc(g.title || c.title)}</h4><p>${esc(g.summary || '')}</p></div>${g.duration_minutes ? `<span class="guide-duration">约 ${esc(g.duration_minutes)} 分钟</span>` : ''}</div>
-    ${g.diagram ? `<img class="guide-diagram" src="${esc(g.diagram)}" alt="${esc(c.title)}验收示意图" loading="lazy">` : ''}
+    ${g.diagram ? `<a class="guide-diagram-link" href="${esc(g.diagram)}" target="_blank" rel="noopener" title="点击查看大图"><img class="guide-diagram" src="${esc(g.diagram)}" data-fallback="${esc(g.fallback_diagram || '')}" alt="${esc(c.title)}验收示意图" loading="lazy" onerror="if(this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback;if(this.parentElement)this.parentElement.href=this.dataset.fallback;this.removeAttribute('data-fallback')}"></a>` : ''}
     <div class="guide-grid">
       <section><h5>工具准备</h5><ul>${list(g.tools)}</ul></section>
       <section><h5>验收步骤</h5><ol>${list(g.steps, '')}</ol></section>
