@@ -6,6 +6,7 @@ const { httpError, transaction } = require('./tenancy');
 const { sanitizeDesign } = require('./design');
 const v = require('./validation');
 const fs = require('fs');
+const guard = require('./guard');
 
 function exportProject(projectId, userId) {
   const data = fullProjectData(projectId, userId);
@@ -41,6 +42,8 @@ function importProject(buffer, householdId, userId) {
 
   try {
   return transaction(() => {
+    // 备份导入同样受每用户项目数上限约束；判定必须在事务内，避免并发超发。
+    guard.assertProjectLimit(userId);
     const src = p.project;
     const pr = db.prepare(`INSERT INTO projects(household_id,name,city,area_inner,area_build,mode,style,budget_cap,source,created_by)
       VALUES (?,?,?,?,?,?,?,?,?,?)`).run(householdId, v.text(src.name, '项目名称', { required: true, max: 200 }) + '（导入）',

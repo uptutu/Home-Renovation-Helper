@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { db, getSetting } = require('./db');
 const { sha256 } = require('./auth');
+const guard = require('./guard');
 
 function httpError(message, status = 400) {
   const e = new Error(message);
@@ -88,6 +89,8 @@ function currentProject(session, user) {
 
 function createHouseholdWithProject(userId, householdName, projectName, options = {}) {
   return transaction(() => {
+    // 项目数上限必须在事务内判定，避免并发下 TOCTOU 超发。
+    guard.assertProjectLimit(userId);
     const hr = db.prepare('INSERT INTO households(name,created_by) VALUES (?,?)').run(householdName || '我的家庭', userId);
     const householdId = Number(hr.lastInsertRowid);
     db.prepare('INSERT INTO household_members(household_id,user_id,role) VALUES (?,?,?)').run(householdId, userId, 'owner');
@@ -105,6 +108,8 @@ function createHouseholdWithProject(userId, householdName, projectName, options 
 function createProject(userId, householdId, data) {
   requireOwner(householdId, userId);
   return transaction(() => {
+    // 项目数上限必须在事务内判定，避免并发下 TOCTOU 超发。
+    guard.assertProjectLimit(userId);
     const r = db.prepare(`INSERT INTO projects(household_id,name,city,area_inner,area_build,mode,style,budget_cap,source,created_by)
       VALUES (?,?,?,?,?,?,?,?,?,?)`).run(
       householdId, data.name || '新项目', data.city || '', data.area_inner || 0,

@@ -42,7 +42,7 @@ function makeClient(base) {
 test('认证、租户隔离、知识、文件、备份和 Key 加密端到端', { timeout: 120000 }, async t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zx-helper-test-'));
   const port = await freePort();
-  const env = { ...process.env, DATA_DIR: tmp, DB_PATH: path.join(tmp, 'app.db'), PORT: String(port), HOST: '127.0.0.1', COOKIE_SECURE: '0' };
+  const env = { ...process.env, DATA_DIR: tmp, DB_PATH: path.join(tmp, 'app.db'), PORT: String(port), HOST: '127.0.0.1', COOKIE_SECURE: '0', REGISTRATION_MODE: 'open' };
   const child = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = '';
   child.stdout.on('data', d => { logs += d.toString(); });

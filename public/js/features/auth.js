@@ -33,6 +33,7 @@ function authForm() {
         ${reg ? html`<label class="field"><span class="field-label">怎么称呼你</span><input class="input" name="name" required maxlength="40" autocomplete="name" placeholder="你的名字"></label>` : ''}
         <label class="field"><span class="field-label">邮箱</span><input class="input" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
         <label class="field"><span class="field-label">密码</span><input class="input" name="password" type="password" minlength="8" required autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label>
+        ${reg ? html`<label class="field"><span class="field-label">邀请码</span><input class="input" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="如果你有邀请码，请填写"></label>` : ''}
       </div>
       <div id="auth-error" class="notice error" hidden style="margin-top:16px"></div>
       <button class="btn btn-primary btn-block" type="submit" style="margin-top:24px">${reg ? '创建档案并进入' : '登录'}</button>

@@ -4,10 +4,11 @@ const path = require('path');
 const fs = require('fs');
 const { ARGS } = require('./config');
 const { handleApi, fail, sendJson } = require('./http');
-const { getSession } = require('./auth');
+const { getSession, cleanupExpiredSessions } = require('./auth');
 const { getFile, readFileBuffer } = require('./files');
 const { seedKnowledge } = require('./knowledge-seed');
 const { db } = require('./db');
+const guard = require('./guard');
 
 require('./routes/auth');
 require('./routes/account');
@@ -61,6 +62,8 @@ async function serveFile(req, res, pathname) {
   if (!session) { sendJson(res, 401, { ok: false, error: '请先登录' }); return true; }
   const user = require('./db').db.prepare('SELECT * FROM users WHERE id=?').get(session.user_id);
   if (!user) { sendJson(res, 401, { ok: false, error: '登录已失效' }); return true; }
+  // 停用账号即禁止访问：文件下载不走 handleApi，必须单独判定。
+  if (guard.isDisabled(user)) { sendJson(res, 403, { ok: false, error: '该账号已被停用，请联系管理员' }); return true; }
   const file = getFile(Number(m[1]), user);
   const buf = readFileBuffer(file);
   res.writeHead(200, {
@@ -106,6 +109,14 @@ const server = http.createServer(async (req, res) => {
 });
 
 seedKnowledge(db).then(() => {
+  try { console.log(`已清理过期会话: ${cleanupExpiredSessions()} 条`); } catch (e) { console.error('会话清理失败:', e.message); }
+  try { console.log(`已回收过期限流计数: ${guard.cleanupExpiredCounters()} 行`); } catch (e) { console.error('限流计数回收失败:', e.message); }
+  try { guard.logGuardConfig(); } catch (e) { console.error('护栏配置输出失败:', e.message); }
+  const sessionTimer = setInterval(() => {
+    try { cleanupExpiredSessions(); } catch (e) { console.error('会话清理失败:', e.message); }
+    try { guard.cleanupExpiredCounters(); } catch (e) { console.error('限流计数回收失败:', e.message); }
+  }, 60 * 60 * 1000);
+  sessionTimer.unref();
   server.listen(ARGS.port, ARGS.host, () => {
     console.log(`装修助手已启动: http://${ARGS.host}:${ARGS.port}`);
     console.log(`数据库: ${require('./config').DB_PATH}`);

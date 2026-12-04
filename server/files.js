@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { db } = require('./db');
 const { UPLOAD_DIR, PUBLIC_MEDIA_DIR } = require('./config');
 const { httpError, requireProject } = require('./tenancy');
+const guard = require('./guard');
 
 const MAX_FILE_SIZE = 12 * 1024 * 1024;
 const ALLOWED = new Map([
@@ -20,6 +21,12 @@ function checkProjectQuota(projectId, incomingSize) {
   if (s.total + incomingSize > MAX_PROJECT_BYTES) throw httpError('项目附件总大小已达上限（500MB）');
 }
 
+// 单次上传前的资源护栏：磁盘水位 + 单用户总存储配额（跨其所有项目与 public 上传）。
+function checkUploadGuard(userId, incomingSize) {
+  guard.assertDiskSpace();
+  guard.assertUserStorage(userId, incomingSize);
+}
+
 function validateDataUrl(dataUrl) {
   const m = /^data:([^;]+);base64,([\s\S]+)$/.exec(String(dataUrl || ''));
   if (!m) throw httpError('文件格式不正确，仅支持图片和 PDF');
@@ -34,6 +41,7 @@ function validateDataUrl(dataUrl) {
 
 function saveDataUrl(dataUrl, options = {}) {
   const { mime, ext, buf } = validateDataUrl(dataUrl);
+  checkUploadGuard(options.userId, buf.length);
   checkProjectQuota(options.projectId, buf.length);
   const storedName = crypto.randomBytes(16).toString('hex') + ext;
   const dir = options.scope === 'public' ? PUBLIC_MEDIA_DIR : UPLOAD_DIR;
@@ -58,6 +66,7 @@ function saveDataUrl(dataUrl, options = {}) {
 function saveBuffer(buf, options = {}) {
   if (!Buffer.isBuffer(buf) || !buf.length) throw httpError('文件内容为空');
   if (buf.length > MAX_FILE_SIZE) throw httpError('单个文件不能超过 12MB');
+  checkUploadGuard(options.userId, buf.length);
   checkProjectQuota(options.projectId, buf.length);
   const mime = String(options.mime || 'application/octet-stream').toLowerCase();
   const ext = ALLOWED.get(mime) || path.extname(String(options.originalName || '')).toLowerCase() || '.bin';

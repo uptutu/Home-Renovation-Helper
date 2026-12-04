@@ -1,5 +1,6 @@
 const { getSession, touchSession, requireCsrf, safeUser, setSessionCookie } = require('./auth');
 const { currentProject, httpError } = require('./tenancy');
+const guard = require('./guard');
 
 const routes = [];
 
@@ -61,6 +62,7 @@ async function handleApi(req, res, pathname, u) {
     if (!r.public && !session) throw httpError('请先登录', 401);
     const user = session ? dbUser(session.user_id) : null;
     if (!r.public && !user) throw httpError('登录已失效，请重新登录', 401);
+    if (!r.public && guard.isDisabled(user)) throw httpError('该账号已被停用，请联系管理员', 403);
     if (!r.public) requireCsrf(req, session);
     if (!r.public && user.must_change_password && !['/api/auth/me', '/api/auth/change-password', '/api/auth/logout'].includes(pathname)) {
       const e = httpError('请先修改临时密码', 403);

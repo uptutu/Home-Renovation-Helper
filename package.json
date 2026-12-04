@@ -14,6 +14,7 @@
     "migrate:legacy": "node server/migrate-legacy.js",
     "kb:import": "node server/import-kb.js",
     "admin:grant": "node server/admin-grant.js",
+    "admin:registration": "node server/admin-registration.js",
     "reset-password": "node server/reset-password.js",
     "guides:sync": "node server/sync-acceptance-guides.js",
     "guides:build": "node scripts/generate-guide-assets.js",

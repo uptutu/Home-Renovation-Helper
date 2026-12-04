@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { db } = require('./db');
+const guard = require('./guard');
 
 const SESSION_COOKIE = 'zx_session';
 const SESSION_DAYS = 30;
@@ -52,7 +53,27 @@ function createSession(userId, currentProjectId = null) {
   const csrfToken = crypto.randomBytes(32).toString('base64url');
   db.prepare(`INSERT INTO sessions(user_id,token_hash,current_project_id,csrf_token,expires_at)
     VALUES (?,?,?,?,?)`).run(userId, sha256(token), currentProjectId, csrfToken, sessionExpiry());
+  cleanupExpiredSessions();
+  pruneUserSessions(userId);
   return { token, csrfToken, expiresAt: sessionExpiry() };
+}
+
+// 每用户活跃会话上限：超出时删除最旧的会话。
+function pruneUserSessions(userId) {
+  const max = guard.maxSessionsPerUser();
+  if (!userId || max <= 0) return 0;
+  const rows = db.prepare('SELECT id FROM sessions WHERE user_id=? ORDER BY created_at DESC, id DESC').all(userId);
+  if (rows.length <= max) return 0;
+  const stale = rows.slice(max).map(row => row.id);
+  const placeholders = stale.map(() => '?').join(',');
+  db.prepare(`DELETE FROM sessions WHERE id IN (${placeholders})`).run(...stale);
+  return stale.length;
+}
+
+// 清理已过期的会话，启动时与定时任务都会调用。
+function cleanupExpiredSessions() {
+  const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  return db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now).changes;
 }
 
 function setSessionCookie(res, token, maxAgeMs = SESSION_DAYS * 86400 * 1000) {
@@ -125,6 +146,8 @@ module.exports = {
   sha256,
   parseCookies,
   createSession,
+  pruneUserSessions,
+  cleanupExpiredSessions,
   setSessionCookie,
   clearSessionCookie,
   getSession,

@@ -7,7 +7,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA busy_timeout = 5000;');
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 5;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
   is_system_admin INTEGER DEFAULT 0,
   email_verified INTEGER DEFAULT 0,
   must_change_password INTEGER DEFAULT 0,
+  disabled_at TEXT,
   created_at TEXT DEFAULT (datetime('now','localtime')),
   updated_at TEXT DEFAULT (datetime('now','localtime'))
 );
@@ -400,6 +401,25 @@ CREATE TABLE IF NOT EXISTS app_settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS registration_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code_hash TEXT NOT NULL UNIQUE,
+  label TEXT NOT NULL DEFAULT '',
+  max_uses INTEGER NOT NULL DEFAULT 1,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL DEFAULT '',
+  disabled INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_registration_codes_created ON registration_codes(created_at);
+
+CREATE TABLE IF NOT EXISTS guard_counters (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  window_start INTEGER NOT NULL DEFAULT 0,
+  expires_at INTEGER NOT NULL DEFAULT 0
+);
 `);
 
 function getSetting(key, def = '') {
@@ -421,6 +441,16 @@ function migrate() {
       if (!cols.some(c => c.name === 'guide_json')) db.exec("ALTER TABLE checkpoints ADD COLUMN guide_json TEXT DEFAULT ''");
     }
     if (current < 3) {
+      const cols = db.prepare('PRAGMA table_info(users)').all();
+      if (!cols.some(c => c.name === 'disabled_at')) db.exec('ALTER TABLE users ADD COLUMN disabled_at TEXT');
+    }
+    if (current < 4) {
+      const cols = db.prepare('PRAGMA table_info(guard_counters)').all();
+      if (!cols.some(c => c.name === 'expires_at')) db.exec('ALTER TABLE guard_counters ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0');
+      // 索引必须在 expires_at 列补齐之后创建：旧库里该列还不存在。
+      db.exec('CREATE INDEX IF NOT EXISTS idx_guard_counters_expires ON guard_counters(expires_at)');
+    }
+    if (current < 5) {
       const add = (table, col, ddl) => {
         const cols = db.prepare(`PRAGMA table_info(${table})`).all();
         if (!cols.some(c => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
@@ -453,10 +483,27 @@ function seedProviderPresets() {
 }
 
 function seedSettings() {
-  setSetting('ai_rate_per_minute', '10');
-  setSetting('ai_rate_per_day', '100');
-  setSetting('ai_concurrency', '1');
-  setSetting('invite_ttl_days', '7');
+  // 只在缺失时写入：管理员改过的设置不能在迁移时被覆盖。
+  const ins = db.prepare('INSERT INTO app_settings(key,value) VALUES (?,?) ON CONFLICT(key) DO NOTHING');
+  ins.run('ai_rate_per_minute', '10');
+  ins.run('ai_rate_per_day', '100');
+  ins.run('ai_concurrency', '1');
+  ins.run('invite_ttl_days', '7');
+  ins.run('registration_mode', 'invite');
+  ins.run('register_per_ip_hour', '5');
+  ins.run('register_per_ip_day', '20');
+  ins.run('register_global_day', '50');
+  ins.run('register_concurrency', '3');
+  ins.run('max_users', '200');
+  ins.run('login_per_ip_10min', '20');
+  ins.run('login_per_pair_10min', '10');
+  ins.run('register_per_pair_10min', '10');
+  ins.run('user_storage_bytes', String(200 * 1024 * 1024));
+  ins.run('max_projects_per_user', '5');
+  ins.run('max_sessions_per_user', '10');
+  ins.run('min_free_disk_bytes', String(2 * 1024 * 1024 * 1024));
+  ins.run('guard_max_counter_rows', '20000');
+  ins.run('guard_max_pair_counter_rows', '5000');
 }
 
 function rebuildKnowledgeIndexes() {
