@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#3D7185"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">防水 + 闭水 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">闭水试验合格</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">在防水达到养护要求后蓄水，并按合同与当地规范要求的时长连续观察，同步检查本户和楼下顶面；试验应由合格人</text><text x="82" y="225" font-size="20" fill="#5A4A40">员操作并协调物业、邻里见证。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#3D7185">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#3D7185" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 卷尺</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 水桶或软管</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 水位标记胶带</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 手机或相机</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#3D7185">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#3D7185" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄初始水位标记和开始时</text><text x="82" y="513" font-size="17" fill="#4A3B32">间。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄结束时的水位标记。</text><text x="82" y="563" font-size="17" fill="#4A3B32">• 拍摄本户管根、墙角和门口</text><text x="82" y="588" font-size="17" fill="#4A3B32">。</text><text x="82" y="613" font-size="17" fill="#4A3B32">• 拍摄楼下顶面、管根和墙角</text><text x="82" y="638" font-size="17" fill="#4A3B32">检查结果。</text><text x="82" y="663" font-size="17" fill="#4A3B32">• 保存双方签字的闭水记录。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#3D7185">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#3D7185" stroke-opacity=".35"/>
+  <circle cx="405" cy="311" r="17" fill="#3D7185"/><text x="405" y="318" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">1</text><text x="438" y="318" font-size="17" fill="#2B211B">确认防水已达到产品要求的养护时间，堵住地漏和</text><text x="438" y="342" font-size="17" fill="#2B211B">排水口，封好门口。</text><circle cx="405" cy="385" r="17" fill="#3D7185"/><text x="405" y="392" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">2</text><text x="438" y="392" font-size="17" fill="#2B211B">向试验区域注水，蓄水深度不小于2cm，在墙面</text><text x="438" y="416" font-size="17" fill="#2B211B">做清晰水位标记。</text><circle cx="405" cy="459" r="17" fill="#3D7185"/><text x="405" y="466" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">3</text><text x="438" y="466" font-size="17" fill="#2B211B">按合同和当地规范要求的时长连续蓄水，记录开始</text><text x="438" y="490" font-size="17" fill="#2B211B">时间、初始水位和现场照片。</text><circle cx="405" cy="533" r="17" fill="#3D7185"/><text x="405" y="540" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">4</text><text x="438" y="540" font-size="17" fill="#2B211B">期间定时检查水位和本户墙角、门口、管根，发现</text><text x="438" y="564" font-size="17" fill="#2B211B">明显下降立即排查。</text><circle cx="405" cy="607" r="17" fill="#3D7185"/><text x="405" y="614" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">5</text><text x="438" y="614" font-size="17" fill="#2B211B">到时后记录结束水位，并到楼下检查顶面、管根、</text><text x="438" y="638" font-size="17" fill="#2B211B">墙角是否渗水或出现水印。</text><circle cx="405" cy="681" r="17" fill="#3D7185"/><text x="405" y="688" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">6</text><text x="438" y="688" font-size="17" fill="#2B211B">请物业或邻里见证并签字，渗漏整改后重新开始完</text><text x="438" y="712" font-size="17" fill="#2B211B">整闭水。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="318" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="318" font-size="17" fill="#2B211B">蓄水深度≥2cm，连续观察时</text><text x="922" y="342" font-size="17" fill="#2B211B">长符合合同和当地规范要求。</text><text x="892" y="388" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="388" font-size="17" fill="#2B211B">水位无明显异常下降，本户和楼</text><text x="922" y="412" font-size="17" fill="#2B211B">下顶面无渗漏、水印或返潮。</text><text x="892" y="458" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="458" font-size="17" fill="#2B211B">试验区域、起止时间、水位和检</text><text x="922" y="482" font-size="17" fill="#2B211B">查结果记录完整。</text><text x="892" y="528" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="528" font-size="17" fill="#2B211B">闭水由合格防水人员操作，关键</text><text x="922" y="552" font-size="17" fill="#2B211B">检查有物业或专业人员确认；本</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">水位明显下降或楼下渗漏时立即停</text><text x="892" y="645" font-size="17" fill="#7A2E2E">止后续贴砖。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">查明漏点并整改，不采用表面补涂</text><text x="892" y="695" font-size="17" fill="#7A2E2E">掩盖。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">整改后重新注水并完成新的完整闭</text>
+
+  <line x1="82" y1="790" x2="1118" y2="790" stroke="#E5DED3"/>
+  <text x="82" y="822" font-size="17" fill="#6B5A4E">决策死线：防水完成后、贴砖前完成闭水并复验合格。</text>
+  <text x="1118" y="875" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

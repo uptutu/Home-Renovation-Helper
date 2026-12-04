@@ -4,6 +4,7 @@ const files = require('../files');
 const ai = require('../ai');
 const v = require('../validation');
 const { route, ok, requireCurrentProject } = require('../http');
+const { sanitizeDesign } = require('../design');
 
 function pid(ctx) { return requireCurrentProject(ctx).id; }
 function plan(projectId, id) {
@@ -107,4 +108,23 @@ route('POST', '/api/floorplans/:id/analyze', async ctx => {
   const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
   const result = await ai.analyzeFloorplan({ userId: ctx.user.id, projectId, floorplanId: p.id });
   ok(ctx.res, result);
+});
+
+route('PUT', '/api/floorplans/:id/design', async ctx => {
+  const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
+  const design = sanitizeDesign(ctx.body.design);
+  const productIds = [...new Set(design.items.map(i => i.product_id).filter(Boolean))];
+  const roomIds = [...new Set([...design.rooms.map(r => r.room_id), ...design.items.map(i => i.room_id)].filter(Boolean))];
+  for (const id of productIds) {
+    if (!db.prepare('SELECT 1 AS ok FROM products WHERE id=? AND project_id=?').get(id, projectId)) throw tenancy.httpError('家具关联的选品不属于当前项目', 403);
+  }
+  for (const id of roomIds) {
+    if (!db.prepare('SELECT 1 AS ok FROM rooms WHERE id=? AND project_id=?').get(id, projectId)) throw tenancy.httpError('关联的房间不属于当前项目', 403);
+  }
+  if (design.underlay) {
+    const owned = db.prepare('SELECT 1 AS ok FROM floorplan_images WHERE floorplan_id=? AND project_id=? AND file_id=?').get(p.id, projectId, design.underlay.file_id);
+    if (!owned) throw tenancy.httpError('底图必须是这个户型已上传的图片', 403);
+  }
+  db.prepare("UPDATE floorplans SET design_json=?,updated_at=datetime('now','localtime') WHERE id=?").run(JSON.stringify(design), p.id);
+  ok(ctx.res, { design });
 });

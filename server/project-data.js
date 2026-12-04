@@ -31,8 +31,10 @@ function fullProjectData(projectId, userId) {
   const project = db.prepare('SELECT * FROM projects WHERE id=?').get(projectId);
   const phases = db.prepare('SELECT * FROM phases WHERE project_id=? ORDER BY sort,id').all(projectId).map(p => ({
     ...p,
-    prep: db.prepare('SELECT * FROM prep_items WHERE project_id=? AND phase_id=? ORDER BY sort,id').all(projectId, p.id),
-    checkpoints: db.prepare('SELECT * FROM checkpoints WHERE project_id=? AND phase_id=? ORDER BY sort,id').all(projectId, p.id).map(c => ({
+    prep: db.prepare(`SELECT p.*,u.name AS assigned_name,u.color AS assigned_color FROM prep_items p LEFT JOIN users u ON u.id=p.assigned_to
+      WHERE p.project_id=? AND p.phase_id=? ORDER BY p.sort,p.id`).all(projectId, p.id),
+    checkpoints: db.prepare(`SELECT c.*,u.name AS assigned_name,u.color AS assigned_color FROM checkpoints c LEFT JOIN users u ON u.id=c.assigned_to
+      WHERE c.project_id=? AND c.phase_id=? ORDER BY c.sort,c.id`).all(projectId, p.id).map(c => ({
       ...c,
       guide: c.guide_json ? JSON.parse(c.guide_json) : null,
       records: db.prepare(`SELECT r.*,u.name AS user_name,u.color AS user_color FROM checkpoint_records r LEFT JOIN users u ON u.id=r.user_id
@@ -55,6 +57,7 @@ function fullProjectData(projectId, userId) {
       .all(projectId, f.id).map(x => ({ ...x, url: `/api/files/${x.file_id}` })),
     rooms: db.prepare('SELECT * FROM rooms WHERE project_id=? AND floorplan_id=? ORDER BY id').all(projectId, f.id),
     ai_analysis: f.ai_analysis_json ? JSON.parse(f.ai_analysis_json) : null,
+    design: f.design_json ? JSON.parse(f.design_json) : null,
   }));
   const rooms = db.prepare('SELECT * FROM rooms WHERE project_id=? ORDER BY id').all(projectId);
   const familyKnowledge = knowledge.listFamilyKnowledge(projectId, { limit: 300 });

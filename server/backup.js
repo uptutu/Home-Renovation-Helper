@@ -3,6 +3,7 @@ const { fullProjectData } = require('./project-data');
 const { saveBuffer, ALLOWED, listReferencedProjectFiles } = require('./files');
 const { createZip, readZip } = require('./zip');
 const { httpError, transaction } = require('./tenancy');
+const { sanitizeDesign } = require('./design');
 const v = require('./validation');
 const fs = require('fs');
 
@@ -61,25 +62,26 @@ function importProject(buffer, householdId, userId) {
 
     const phaseMap = new Map();
     for (const ph of p.phases || []) {
-      const r = db.prepare(`INSERT INTO phases(project_id,name,note,sort,custom,is_current,plan_start,plan_end,done_at,created_by,created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(ph.name, '阶段名称', { required: true, max: 200 }),
+      const r = db.prepare(`INSERT INTO phases(project_id,name,note,sort,custom,is_current,plan_start,plan_end,done_at,budget,created_by,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(ph.name, '阶段名称', { required: true, max: 200 }),
         v.text(ph.note, '阶段说明', { max: 10000 }), v.num(ph.sort, '阶段排序', { integer: true, min: 0, max: 100000 }),
         v.num(ph.custom, '自定义标记', { integer: true, min: 0, max: 1 }), v.num(ph.is_current, '当前标记', { integer: true, min: 0, max: 1 }),
         v.text(ph.plan_start, '计划开始', { max: 50 }), v.text(ph.plan_end, '计划结束', { max: 50 }),
-        v.text(ph.done_at, '完成时间', { max: 50 }), userId, v.text(ph.created_at, '创建时间', { max: 50 }));
+        v.text(ph.done_at, '完成时间', { max: 50 }), v.num(ph.budget, '阶段预算', { min: 0, max: 1e12 }), userId, v.text(ph.created_at, '创建时间', { max: 50 }));
       phaseMap.set(ph.id, Number(r.lastInsertRowid));
-      for (const item of ph.prep || []) db.prepare('INSERT INTO prep_items(project_id,phase_id,title,done,sort,created_by) VALUES (?,?,?,?,?,?)')
+      for (const item of ph.prep || []) db.prepare('INSERT INTO prep_items(project_id,phase_id,title,done,sort,due_date,assigned_to,note,created_by) VALUES (?,?,?,?,?,?,?,?,?)')
         .run(projectId, r.lastInsertRowid, v.text(item.title, '准备事项', { required: true, max: 500 }),
-          v.num(item.done, '完成标记', { integer: true, min: 0, max: 1 }), v.num(item.sort, '准备项排序', { integer: true, min: 0, max: 100000 }), userId);
+          v.num(item.done, '完成标记', { integer: true, min: 0, max: 1 }), v.num(item.sort, '准备项排序', { integer: true, min: 0, max: 100000 }),
+          v.text(item.due_date, '截止日', { max: 20 }), null, v.text(item.note, '备注', { max: 2000 }), userId);
       for (const c of ph.checkpoints || []) {
         let image = c.image || '';
         const imageMatch = /^\/api\/files\/(\d+)$/.exec(image);
         if (imageMatch && fileMap.has(Number(imageMatch[1]))) image = `/api/files/${fileMap.get(Number(imageMatch[1]))}`;
-        const cr = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,?,?)')
+        const cr = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,due_date,assigned_to,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
           .run(projectId, r.lastInsertRowid, v.text(c.title, '验收项', { required: true, max: 500 }),
             v.text(c.standard, '合格标准', { max: 10000 }), v.text(c.tutorial, '验收教程', { max: 20000 }), image,
             c.guide ? JSON.stringify(c.guide) : (c.guide_json || ''),
-            v.num(c.sort, '验收项排序', { integer: true, min: 0, max: 100000 }), userId);
+            v.num(c.sort, '验收项排序', { integer: true, min: 0, max: 100000 }), v.text(c.due_date, '截止日', { max: 20 }), null, userId);
         for (const rec of c.records || []) {
           const rr = db.prepare('INSERT INTO checkpoint_records(project_id,checkpoint_id,user_id,result,note,created_at) VALUES (?,?,?,?,?,?)')
             .run(projectId, cr.lastInsertRowid, userId, v.oneOf(rec.result, ['pass', 'fail', 'na'], '验收结论'),
@@ -92,12 +94,14 @@ function importProject(buffer, householdId, userId) {
 
     const floorplanMap = new Map();
     for (const f of p.floorplans || []) {
-      const r = db.prepare(`INSERT INTO floorplans(project_id,title,description,area_build,area_inner,rooms_count,floor_height,orientation,notes,ai_analysis_json,created_by,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(f.title, '户型名称', { required: true, max: 200 }),
+      let designJson = '';
+      try { if (f.design_json) designJson = JSON.stringify(sanitizeDesign(JSON.parse(f.design_json))); } catch { designJson = ''; }
+      const r = db.prepare(`INSERT INTO floorplans(project_id,title,description,area_build,area_inner,rooms_count,floor_height,orientation,notes,ai_analysis_json,design_json,created_by,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(f.title, '户型名称', { required: true, max: 200 }),
         v.text(f.description, '户型说明', { max: 10000 }), v.num(f.area_build, '建筑面积', { min: 0, max: 100000 }),
         v.num(f.area_inner, '套内面积', { min: 0, max: 100000 }), v.num(f.rooms_count, '房间数', { integer: true, min: 0, max: 1000 }),
         v.num(f.floor_height, '层高', { min: 0, max: 100 }), v.text(f.orientation, '朝向', { max: 50 }),
-        v.text(f.notes, '户型备注', { max: 10000 }), f.ai_analysis_json || '', userId,
+        v.text(f.notes, '户型备注', { max: 10000 }), f.ai_analysis_json || '', designJson, userId,
         v.text(f.created_at, '创建时间', { max: 50 }), v.text(f.updated_at, '更新时间', { max: 50 }));
       floorplanMap.set(f.id, Number(r.lastInsertRowid));
       for (const img of f.images || []) if (fileMap.has(img.file_id)) db.prepare('INSERT INTO floorplan_images(project_id,floorplan_id,file_id,sort) VALUES (?,?,?,?)')
@@ -136,6 +140,22 @@ function importProject(buffer, householdId, userId) {
     for (const c of p.changes || []) db.prepare('INSERT INTO changes(project_id,title,amount,phase_id,note,created_by,created_at) VALUES (?,?,?,?,?,?,?)')
       .run(projectId, v.text(c.title, '增项名称', { required: true, max: 200 }), v.num(c.amount, '增项金额', { min: 0, max: 1e12 }),
         phaseMap.get(c.phase_id) || null, v.text(c.note, '增项备注', { max: 10000 }), userId, v.text(c.created_at, '创建时间', { max: 50 }));
+
+    // 设计画布里的选品 / 房间 / 底图引用要跟着新项目的编号走。
+    for (const newPlanId of floorplanMap.values()) {
+      const row = db.prepare('SELECT design_json FROM floorplans WHERE id=?').get(newPlanId);
+      if (!row || !row.design_json) continue;
+      try {
+        const d = JSON.parse(row.design_json);
+        if (d.underlay) d.underlay.file_id = fileMap.get(d.underlay.file_id) || null;
+        for (const r of d.rooms || []) r.room_id = r.room_id ? (roomMap.get(r.room_id) || null) : null;
+        for (const it of d.items || []) {
+          it.room_id = it.room_id ? (roomMap.get(it.room_id) || null) : null;
+          it.product_id = it.product_id ? (productMap.get(it.product_id) || null) : null;
+        }
+        db.prepare('UPDATE floorplans SET design_json=? WHERE id=?').run(JSON.stringify(sanitizeDesign(d)), newPlanId);
+      } catch { /* 设计数据损坏时保留空设计，不影响其余内容 */ }
+    }
     for (const r of p.reminders || []) if (!r.auto) db.prepare('INSERT INTO reminders(project_id,text,due_date,done,auto,assigned_to,link_type,link_id,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
       .run(projectId, r.text, r.due_date || '', r.done || 0, 0, userId, r.link_type || '', r.link_id || null, userId, r.created_at || '');
 

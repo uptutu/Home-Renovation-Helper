@@ -102,8 +102,11 @@ function buildSvg(guide) {
   </svg>`;
 }
 
+const only = process.argv.slice(2).filter(a => !a.startsWith('-'));
+
 for (const [title, guide] of Object.entries(GUIDES)) {
+  if (only.length && !only.includes(title)) continue;
   const file = path.join(OUT, guideSlug(title) + '.svg');
   fs.writeFileSync(file, buildSvg(guide), 'utf8');
 }
-console.log(`generated ${Object.keys(GUIDES).length} acceptance guide diagrams in public/guides`);
+console.log(`generated ${only.length || Object.keys(GUIDES).length} acceptance guide diagrams in public/guides`);

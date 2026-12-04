@@ -43,6 +43,9 @@ const VISUALS = {
   '全屋通水通电': 'fixtures',
   '资料移交完整': 'archive',
   '尾款前清零未了项': 'document',
+  '付款节点合理': 'document',
+  '闭水试验合格': 'water',
+  '入住前空气安全': 'measure',
 };
 
 function visualFor(title) {

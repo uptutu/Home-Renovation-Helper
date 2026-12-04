@@ -1,0 +1,355 @@
+/* 验收指引：现场作业单样式 —— 关键动作图、工具、步骤、合格对照、留证与注意事项。
+   颜色、圆角、阴影、字号、间距一律取自 tokens.css；语义色只用于状态（合格 / 不合格 / 注意）。 */
+
+/* ---------- 整张作业单 ---------- */
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+  padding: var(--s-6);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+}
+.guide > * { min-width: 0; }
+
+/* ---------- 抬头：方案名、标题、摘要、预计时长 ---------- */
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.guide-head h3 {
+  margin-top: var(--s-3);
+  font-size: var(--t-h3);
+  color: var(--ink);
+}
+.guide-head p {
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.guide-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  height: 26px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.guide-duration .icon { flex: none; }
+
+/* ---------- 分块与分隔线 ---------- */
+.guide-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.guide > .guide-block,
+.guide > .guide-compare,
+.guide > .guide-bottom,
+.guide > .guide-reference {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.guide > .guide-block:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+.guide-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-3);
+}
+.guide-block-head h4 {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+.guide-block-head span {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+/* ---------- 关键动作图 ---------- */
+.guide-anim {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.guide-anim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.guide-anim svg text { font-family: var(--font-sans); }
+/* 图解里的折线、开放框和对勾没有写 fill，SVG 默认按黑色填充，会糊成一块楔形：统一按描边处理 */
+.guide-anim svg path:not([fill]) { fill: none; }
+
+/* ---------- 要用的工具 ---------- */
+.tool-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.tool-chip:hover {
+  background: var(--surface-raised);
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+.guide .guide-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.7;
+}
+.guide .guide-icon.sm { width: 18px; height: 18px; }
+.guide .guide-icon.xs { width: 14px; height: 14px; }
+.tool-chip .guide-icon { color: var(--accent); }
+
+/* ---------- 现场步骤 ---------- */
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+}
+.guide-step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  transition: background var(--dur) var(--ease);
+}
+.guide-step:last-child { border-bottom: 0; }
+.guide-step:hover { background: var(--surface); }
+.guide-step-index {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.guide-step-text {
+  font-size: var(--t-body);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* 步骤类型标签：测量 / 核对是决定判定的那一步，用强调色标出 */
+.measure-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  white-space: nowrap;
+  justify-self: end;
+}
+.measure-badge.action,
+.measure-badge.inspect,
+.measure-badge.photo {
+  border-color: transparent;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+}
+
+/* ---------- 合格 / 不合格对照 ---------- */
+.guide-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.guide-pass,
+.guide-fail {
+  min-width: 0;
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-radius: var(--r);
+}
+.guide-pass { background: var(--ok-soft); }
+.guide-fail { background: var(--danger-soft); }
+.guide-pass .guide-block-head h4 { color: var(--ok); }
+.guide-fail .guide-block-head h4 { color: var(--danger); }
+.guide-pass .guide-block-head span,
+.guide-fail .guide-block-head span { color: var(--ink-2); }
+.guide-pass ul,
+.guide-fail ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.guide-pass li,
+.guide-fail li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.guide-pass li .icon { flex: none; margin-top: 1px; color: var(--ok); }
+.guide-fail li .icon { flex: none; margin-top: 1px; color: var(--danger); }
+
+/* ---------- 留证与注意事项 ---------- */
+.guide-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.guide-photos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.guide-photos li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.guide-photos li .icon { flex: none; margin-top: 1px; color: var(--ink-3); }
+.guide-caution {
+  padding: var(--s-4) var(--s-5);
+  border-left: 2px solid var(--warn);
+  border-radius: var(--r-xs);
+  background: var(--warn-soft);
+}
+/* 警示色只留给左侧竖线：--warn 压在 --warn-soft 上只有 3.3:1，标题改用墨色保证可读 */
+.guide-caution .guide-block-head h4 { color: var(--ink); }
+.guide-caution p {
+  font-size: var(--t-small);
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.guide-caution p + p { margin-top: var(--s-2); }
+.guide-caution b { color: var(--ink); font-weight: 600; }
+
+/* ---------- 分镜参考 ---------- */
+.guide-reference summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--accent);
+  transition: color var(--dur) var(--ease);
+}
+.guide-reference summary::-webkit-details-marker { display: none; }
+.guide-reference summary:hover { color: var(--accent-hover); }
+.guide-reference summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur) var(--ease);
+}
+.guide-reference[open] summary::before { transform: rotate(45deg); }
+.guide-reference a {
+  display: block;
+  margin-top: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.guide-reference a:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-xs);
+}
+.guide-reference .guide-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 899px) {
+  .guide {
+    padding: var(--s-5);
+    gap: var(--s-4);
+  }
+  .guide-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .guide {
+    padding: var(--s-4);
+    border-radius: var(--r);
+  }
+  .guide-compare { grid-template-columns: minmax(0, 1fr); }
+  /* 时长标签独占一行，摘要回到整行宽度 */
+  .guide-head { flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+  .guide-pass,
+  .guide-fail { padding: var(--s-4); }
+  .guide-head h3 { font-size: var(--t-lead); }
+  /* 步骤标签换到文字下一行，正文不被挤窄 */
+  .guide-step { grid-template-columns: 24px minmax(0, 1fr); }
+  .guide-step .measure-badge { grid-column: 2; justify-self: start; }
+  /* 图里的文字按 1000 宽画，窄屏缩到三分之一会看不清：改成横向滑动查看 */
+  .guide-anim { overflow-x: auto; }
+  .guide-anim svg { min-width: 680px; }
+}
+
+/* ---------- 动效与无障碍 ---------- */
+/* 本文件的动效只来自 var(--dur) / var(--dur-slow)，tokens.css 在
+   prefers-reduced-motion: reduce 下已把两者置为 0ms，这里再兜一层。 */
+@media (prefers-reduced-motion: reduce) {
+  .guide-step,
+  .tool-chip,
+  .guide-reference a,
+  .guide-reference summary,
+  .guide-reference summary::before {
+    transition: none;
+  }
+}
+/* guide.js 的 SVG 动画写在元素的 style="" 内联样式里，样式表无法覆盖，
+   reduced-motion 下仍会播放；好在静态画面本身可读（文字标签 + 合格 / 不合格的图形差异），
+   不依赖动画才能看懂。 */

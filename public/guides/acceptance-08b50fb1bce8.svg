@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#2B211B" flood-opacity=".12"/></filter></defs>
+  <rect width="1200" height="900" fill="#F7F3EA"/>
+  <rect x="36" y="36" width="1128" height="828" rx="28" fill="#fff" filter="url(#shadow)"/>
+  <rect x="36" y="36" width="1128" height="128" rx="28" fill="#3F7457"/>
+  <text x="82" y="82" font-size="18" fill="#fff" fill-opacity=".78">收尾入住 · 现场验收示意图</text>
+  <text x="82" y="126" font-size="34" font-weight="700" fill="#fff">入住前空气安全</text>
+  <text x="82" y="196" font-size="20" fill="#5A4A40">入住前按规范做室内空气检测，重点看甲醛、苯系物、TVOC 等指标；检测应由具备资质的机构完成，本方案不</text><text x="82" y="225" font-size="20" fill="#5A4A40">替代法定检测。</text>
+
+  <rect x="70" y="238" width="280" height="520" rx="18" fill="#F8F4ED"/>
+  <text x="92" y="278" font-size="22" font-weight="700" fill="#3F7457">工具准备</text><line x1="92" y1="290" x2="332" y2="290" stroke="#3F7457" stroke-opacity=".35"/>
+  <text x="82" y="318" font-size="17" fill="#4A3B32">• 具备资质的检测机构</text><text x="82" y="343" font-size="17" fill="#4A3B32">• 温湿度计</text><text x="82" y="368" font-size="17" fill="#4A3B32">• 门窗封闭记录表</text><text x="82" y="393" font-size="17" fill="#4A3B32">• 检测报告核对清单</text>
+  <text x="92" y="450" font-size="22" font-weight="700" fill="#3F7457">拍照 / 留证清单</text><line x1="92" y1="462" x2="332" y2="462" stroke="#3F7457" stroke-opacity=".35"/>
+  <text x="82" y="488" font-size="17" fill="#4A3B32">• 拍摄检测机构资质证明和委</text><text x="82" y="513" font-size="17" fill="#4A3B32">托单。</text><text x="82" y="538" font-size="17" fill="#4A3B32">• 拍摄封闭门窗时的现场状态</text><text x="82" y="563" font-size="17" fill="#4A3B32">和封闭记录。</text><text x="82" y="588" font-size="17" fill="#4A3B32">• 拍摄采样点布置和现场采样</text><text x="82" y="613" font-size="17" fill="#4A3B32">过程。</text><text x="82" y="638" font-size="17" fill="#4A3B32">• 拍摄检测报告首页、指标页</text><text x="82" y="663" font-size="17" fill="#4A3B32">和结论页。</text>
+
+  <rect x="370" y="238" width="470" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="392" y="278" font-size="22" font-weight="700" fill="#3F7457">验收步骤</text><line x1="392" y1="290" x2="632" y2="290" stroke="#3F7457" stroke-opacity=".35"/>
+  <circle cx="405" cy="311" r="17" fill="#3F7457"/><text x="405" y="318" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">1</text><text x="438" y="318" font-size="17" fill="#2B211B">确认检测机构具备相应资质，并约定检测所依据的</text><text x="438" y="342" font-size="17" fill="#2B211B">标准和指标范围。</text><circle cx="405" cy="385" r="17" fill="#3F7457"/><text x="405" y="392" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">2</text><text x="438" y="392" font-size="17" fill="#2B211B">按标准要求关闭门窗和通风设备，记录封闭起止时</text><text x="438" y="416" font-size="17" fill="#2B211B">间。</text><circle cx="405" cy="459" r="17" fill="#3F7457"/><text x="405" y="466" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">3</text><text x="438" y="466" font-size="17" fill="#2B211B">记录检测时的室内温度和湿度，确认在标准允许范</text><text x="438" y="490" font-size="17" fill="#2B211B">围内。</text><circle cx="405" cy="533" r="17" fill="#3F7457"/><text x="405" y="540" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">4</text><text x="438" y="540" font-size="17" fill="#2B211B">按房间和主要功能区布置采样点，避开风口和已知</text><text x="438" y="564" font-size="17" fill="#2B211B">污染源。</text><circle cx="405" cy="607" r="17" fill="#3F7457"/><text x="405" y="614" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">5</text><text x="438" y="614" font-size="17" fill="#2B211B">取得报告后核对机构资质、采样点位、检测方法、</text><text x="438" y="638" font-size="17" fill="#2B211B">指标单位和结论。</text><circle cx="405" cy="681" r="17" fill="#3F7457"/><text x="405" y="688" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">6</text><text x="438" y="688" font-size="17" fill="#2B211B">指标达标后再安排入住；未达标时先通风整改，复</text><text x="438" y="712" font-size="17" fill="#2B211B">测合格再入住。</text>
+
+  <rect x="860" y="238" width="270" height="520" rx="18" fill="#FCFAF6"/>
+  <text x="882" y="278" font-size="22" font-weight="700" fill="#2E6B4F">合格线</text><line x1="882" y1="290" x2="1122" y2="290" stroke="#2E6B4F" stroke-opacity=".35"/>
+  <text x="892" y="318" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="318" font-size="17" fill="#2B211B">报告由具备资质的机构出具，采</text><text x="922" y="342" font-size="17" fill="#2B211B">样点位和方法符合所依据标准。</text><text x="892" y="388" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="388" font-size="17" fill="#2B211B">甲醛、苯系物、TVOC 等指</text><text x="922" y="412" font-size="17" fill="#2B211B">标均不超过所依据标准的限值。</text><text x="892" y="458" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="458" font-size="17" fill="#2B211B">检测时的门窗封闭时长、温度和</text><text x="922" y="482" font-size="17" fill="#2B211B">湿度符合标准要求。</text><text x="892" y="528" font-size="21" fill="#2E6B4F">✓</text><text x="922" y="528" font-size="17" fill="#2B211B">报告原件或可核验的电子件已归</text><text x="922" y="552" font-size="17" fill="#2B211B">档。</text>
+  <text x="882" y="590" font-size="22" font-weight="700" fill="#8A3A34">不合格处理</text><line x1="882" y1="602" x2="1122" y2="602" stroke="#8A3A34" stroke-opacity=".35"/>
+  <text x="892" y="620" font-size="17" fill="#7A2E2E">任一指标超标时先不入住，明确污</text><text x="892" y="645" font-size="17" fill="#7A2E2E">染来源和整改责任。</text><text x="892" y="670" font-size="17" fill="#7A2E2E">整改后按同样条件重新检测，不以</text><text x="892" y="695" font-size="17" fill="#7A2E2E">通风后的自测结果替代。</text><text x="892" y="720" font-size="17" fill="#7A2E2E">涉及争议时保留前后两次报告和沟</text>
+
+  <line x1="82" y1="790" x2="1118" y2="790" stroke="#E5DED3"/>
+  <text x="82" y="822" font-size="17" fill="#6B5A4E">决策死线：入住前完成，指标达标后再安排入住。</text>
+  <text x="1118" y="875" text-anchor="end" font-size="15" fill="#8C7A6B">家册 · 原创验收指引</text>
+  </svg>

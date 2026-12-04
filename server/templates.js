@@ -116,4 +116,4 @@ function applyStandardTemplate(projectId, userId) {
   });
 }
 
-module.exports = { TEMPLATE_VERSION, applyStandardTemplate };
+module.exports = { TEMPLATE_VERSION, TEMPLATE_PHASES, TEMPLATE_PRODUCTS, applyStandardTemplate };

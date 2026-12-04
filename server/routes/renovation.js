@@ -31,11 +31,21 @@ function room(projectId, id) {
 function validateProductStatus(status) {
   if (!['pending', 'ordered', 'arrived', 'installed', 'skipped'].includes(status)) throw tenancy.httpError('选品状态无效');
 }
+function memberId(project, value) {
+  if (value === '' || value == null) return null;
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) throw tenancy.httpError('负责人无效');
+  if (!db.prepare('SELECT 1 AS ok FROM household_members WHERE household_id=? AND user_id=?').get(project.household_id, id)) {
+    throw tenancy.httpError('负责人不属于当前家庭', 403);
+  }
+  return id;
+}
 
 route('PUT', '/api/phases/:id', async ctx => {
   const projectId = pid(ctx); const p = phase(projectId, Number(ctx.params.id)); const f = ctx.body;
-  db.prepare('UPDATE phases SET name=?,note=?,plan_start=?,plan_end=? WHERE id=?')
-    .run(f.name ?? p.name, f.note ?? p.note, f.plan_start ?? p.plan_start, f.plan_end ?? p.plan_end, p.id);
+  const budget = f.budget === undefined ? p.budget : v.num(f.budget, '阶段预算', { min: 0, max: 1e12 });
+  db.prepare('UPDATE phases SET name=?,note=?,plan_start=?,plan_end=?,budget=? WHERE id=?')
+    .run(f.name ?? p.name, f.note ?? p.note, f.plan_start ?? p.plan_start, f.plan_end ?? p.plan_end, budget, p.id);
   if (f.is_current) {
     db.prepare('UPDATE phases SET is_current=0 WHERE project_id=?').run(projectId);
     db.prepare("UPDATE phases SET is_current=1,done_at='' WHERE id=?").run(p.id);
@@ -73,9 +83,26 @@ route('POST', '/api/prep/:id/toggle', async ctx => {
 });
 
 route('POST', '/api/prep', async ctx => {
-  const projectId = pid(ctx); phase(projectId, Number(ctx.body.phase_id));
-  db.prepare('INSERT INTO prep_items(project_id,phase_id,title,sort,created_by) VALUES (?,?,?,99,?)')
-    .run(projectId, ctx.body.phase_id, ctx.body.title || '新事项', ctx.user.id);
+  const project = requireCurrentProject(ctx); const projectId = project.id;
+  const phaseId = Number(ctx.body.phase_id);
+  phase(projectId, phaseId);
+  const r = db.prepare('INSERT INTO prep_items(project_id,phase_id,title,sort,due_date,assigned_to,note,created_by) VALUES (?,?,?,99,?,?,?,?)')
+    .run(projectId, phaseId, v.text(ctx.body.title, '事项', { required: true, max: 500 }), v.text(ctx.body.due_date, '截止日', { max: 20 }),
+      memberId(project, ctx.body.assigned_to), v.text(ctx.body.note, '备注', { max: 2000 }), ctx.user.id);
+  ok(ctx.res, { id: Number(r.lastInsertRowid) });
+});
+
+route('PUT', '/api/prep/:id', async ctx => {
+  const project = requireCurrentProject(ctx); const projectId = project.id;
+  const item = db.prepare('SELECT * FROM prep_items WHERE id=? AND project_id=?').get(Number(ctx.params.id), projectId);
+  if (!item) throw tenancy.httpError('准备项不存在', 404);
+  const f = ctx.body;
+  const title = f.title === undefined ? item.title : v.text(f.title, '事项', { required: true, max: 500 });
+  const dueDate = f.due_date === undefined ? item.due_date : v.text(f.due_date, '截止日', { max: 20 });
+  const assigned = f.assigned_to === undefined ? item.assigned_to : memberId(project, f.assigned_to);
+  const note = f.note === undefined ? item.note : v.text(f.note, '备注', { max: 2000 });
+  const done = f.done === undefined ? item.done : (f.done ? 1 : 0);
+  db.prepare('UPDATE prep_items SET title=?,due_date=?,assigned_to=?,note=?,done=? WHERE id=?').run(title, dueDate, assigned, note, done, item.id);
   ok(ctx.res, {});
 });
 
@@ -91,10 +118,11 @@ route('POST', '/api/checkpoints', async ctx => {
   let image = ctx.body.image || '';
   if (/^data:/.test(image)) image = files.saveDataUrl(image, { projectId, userId: ctx.user.id }).url;
   const autoGuide = guidePayload(ctx.body.title || '');
-  db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,99,?)')
+  const r = db.prepare('INSERT INTO checkpoints(project_id,phase_id,title,standard,tutorial,image,guide_json,sort,created_by) VALUES (?,?,?,?,?,?,?,99,?)')
     .run(projectId, ctx.body.phase_id, ctx.body.title || '新验收项', ctx.body.standard || '', ctx.body.tutorial || '', image,
       ctx.body.guide ? JSON.stringify(ctx.body.guide) : (autoGuide ? JSON.stringify(autoGuide) : ''), ctx.user.id);
-  ok(ctx.res, {});
+  // 返回新 id，外部系统与深链可以直接定位到这条验收项
+  ok(ctx.res, { id: Number(r.lastInsertRowid) });
 });
 
 route('DELETE', '/api/checkpoints/:id', async ctx => {
@@ -102,6 +130,18 @@ route('DELETE', '/api/checkpoints/:id', async ctx => {
   const imageFileId = files.fileIdFromUrl(c.image);
   db.prepare('DELETE FROM checkpoints WHERE id=?').run(c.id);
   files.cleanupFiles([imageFileId], ctx.user);
+  ok(ctx.res, {});
+});
+
+route('PUT', '/api/checkpoints/:id', async ctx => {
+  const project = requireCurrentProject(ctx); const projectId = project.id;
+  const c = checkpoint(projectId, Number(ctx.params.id)); const f = ctx.body;
+  const title = f.title === undefined ? c.title : v.text(f.title, '验收项名称', { required: true, max: 500 });
+  const standard = f.standard === undefined ? c.standard : v.text(f.standard, '合格标准', { max: 10000 });
+  const tutorial = f.tutorial === undefined ? c.tutorial : v.text(f.tutorial, '检查方法', { max: 20000 });
+  const dueDate = f.due_date === undefined ? c.due_date : v.text(f.due_date, '截止日', { max: 20 });
+  const assigned = f.assigned_to === undefined ? c.assigned_to : memberId(project, f.assigned_to);
+  db.prepare('UPDATE checkpoints SET title=?,standard=?,tutorial=?,due_date=?,assigned_to=? WHERE id=?').run(title, standard, tutorial, dueDate, assigned, c.id);
   ok(ctx.res, {});
 });
 

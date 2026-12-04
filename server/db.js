@@ -7,7 +7,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA busy_timeout = 5000;');
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS phases (
   plan_start TEXT DEFAULT '',
   plan_end TEXT DEFAULT '',
   done_at TEXT DEFAULT '',
+  budget REAL DEFAULT 0 CHECK(typeof(budget) IN ('integer','real')),
   created_by INTEGER REFERENCES users(id),
   created_at TEXT DEFAULT (datetime('now','localtime'))
 );
@@ -139,6 +140,9 @@ CREATE TABLE IF NOT EXISTS prep_items (
   title TEXT NOT NULL,
   done INTEGER DEFAULT 0,
   sort INTEGER DEFAULT 0,
+  due_date TEXT DEFAULT '',
+  assigned_to INTEGER REFERENCES users(id),
+  note TEXT DEFAULT '',
   created_by INTEGER REFERENCES users(id)
 );
 CREATE INDEX IF NOT EXISTS idx_prep_project ON prep_items(project_id);
@@ -154,6 +158,8 @@ CREATE TABLE IF NOT EXISTS checkpoints (
   image TEXT DEFAULT '',
   guide_json TEXT DEFAULT '',
   sort INTEGER DEFAULT 0,
+  due_date TEXT DEFAULT '',
+  assigned_to INTEGER REFERENCES users(id),
   created_by INTEGER REFERENCES users(id)
 );
 CREATE INDEX IF NOT EXISTS idx_checkpoints_project ON checkpoints(project_id);
@@ -250,6 +256,7 @@ CREATE TABLE IF NOT EXISTS floorplans (
   orientation TEXT DEFAULT '',
   notes TEXT DEFAULT '',
   ai_analysis_json TEXT DEFAULT '',
+  design_json TEXT DEFAULT '',
   created_by INTEGER REFERENCES users(id),
   created_at TEXT DEFAULT (datetime('now','localtime')),
   updated_at TEXT DEFAULT (datetime('now','localtime'))
@@ -412,6 +419,19 @@ function migrate() {
     if (current < 2) {
       const cols = db.prepare('PRAGMA table_info(checkpoints)').all();
       if (!cols.some(c => c.name === 'guide_json')) db.exec("ALTER TABLE checkpoints ADD COLUMN guide_json TEXT DEFAULT ''");
+    }
+    if (current < 3) {
+      const add = (table, col, ddl) => {
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+        if (!cols.some(c => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+      };
+      add('phases', 'budget', 'budget REAL DEFAULT 0');
+      add('prep_items', 'due_date', "due_date TEXT DEFAULT ''");
+      add('prep_items', 'assigned_to', 'assigned_to INTEGER');
+      add('prep_items', 'note', "note TEXT DEFAULT ''");
+      add('checkpoints', 'due_date', "due_date TEXT DEFAULT ''");
+      add('checkpoints', 'assigned_to', 'assigned_to INTEGER');
+      add('floorplans', 'design_json', "design_json TEXT DEFAULT ''");
     }
     db.prepare('INSERT INTO schema_meta(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('version', String(SCHEMA_VERSION));
     seedProviderPresets();

@@ -1,0 +1,273 @@
+/* 设计与户型：户型列表、户型档案，以及设计画布（SVG 图元、工具栏、属性面板） */
+
+/* ---------- 户型列表 ---------- */
+.plan-summary { margin-bottom: var(--s-6); }
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: var(--s-5);
+}
+
+.plan-card {
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.plan-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+
+.plan-card-cover {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.plan-card-cover:hover { color: inherit; }
+.plan-card-cover img { width: 100%; height: 100%; object-fit: cover; }
+.plan-card-cover .plan-preview { width: 100%; height: 100%; }
+.plan-card-empty { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink-4); }
+.plan-card-empty .icon { width: 32px; height: 32px; stroke-width: 1.2; }
+
+.plan-card-body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); flex: 1; min-width: 0; }
+.plan-card-body h2 { font-size: var(--t-lead); margin-top: var(--s-1); }
+.plan-card-actions { margin-top: auto; padding-top: var(--s-3); }
+
+/* ---------- 户型档案 ---------- */
+.plan-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s-3); }
+.plan-image {
+  position: relative; margin: 0;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.plan-image img { width: 100%; height: 100%; object-fit: cover; }
+.plan-image-remove {
+  position: absolute; top: var(--s-2); right: var(--s-2);
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 62%, transparent); color: var(--on-ink);
+  transition: background var(--dur) var(--ease);
+}
+.plan-image-remove:hover { background: var(--danger); }
+.plan-image-remove .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+.ai-result { display: flex; flex-direction: column; gap: var(--s-3); }
+.ai-result h4 { font-size: var(--t-small); font-weight: 600; color: var(--ink-2); margin-top: var(--s-2); }
+
+.plan-bullets { display: flex; flex-direction: column; gap: var(--s-2); padding-left: 1.1em; }
+.plan-bullets li { list-style: disc; font-size: var(--t-small); line-height: 1.65; color: var(--ink-2); }
+.plan-bullets li::marker { color: var(--accent); }
+
+/* 朝向这类文字值不套数字排版 */
+.metric .value.text { font: 600 var(--t-lead) / 1.35 var(--font-sans); letter-spacing: 0; }
+
+/* ---------- 画布页面 ---------- */
+/* 画布页占满一屏、不整页滚动：工具栏和属性面板各自内部滚动。
+   flex-basis 取 0，让它不把页面撑高，交给外层分配剩余高度。 */
+.plan { flex: 1 1 0; min-height: 420px; display: flex; flex-direction: column; }
+
+.plan-bar {
+  display: flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-3) var(--page-pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.plan-bar .back-link { margin-bottom: 0; flex: none; }
+.plan-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--s-3); }
+.plan-title h1 { font-size: var(--t-h2); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-status { flex: none; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }
+.plan-status.is-dirty { color: var(--warn); }
+.plan-status.is-error { color: var(--danger); }
+.plan-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+
+.plan-tools {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) var(--page-pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.plan-tool-group {
+  display: flex; align-items: center; gap: 2px;
+  max-width: 100%; padding: var(--s-1);
+  background: var(--surface-sunken); border-radius: var(--r-pill);
+  overflow-x: auto; scrollbar-width: none;
+}
+.plan-tool-group::-webkit-scrollbar { display: none; }
+.plan-tool {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  height: 34px; padding: 0 var(--s-3); flex: none;
+  border-radius: var(--r-pill);
+  font-size: var(--t-small); font-weight: 500; color: var(--ink-2); white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.plan-tool:hover { color: var(--ink); }
+.plan-tool[aria-pressed="true"] { background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-xs); }
+.plan-tool .icon { width: 18px; height: 18px; }
+
+.plan-palette {
+  display: flex; align-items: center; gap: var(--s-2);
+  max-width: 100%; padding-bottom: 2px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.plan-palette::-webkit-scrollbar { display: none; }
+.plan-kind {
+  height: 30px; padding: 0 var(--s-3); flex: none;
+  border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+  font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.plan-kind:hover { border-color: var(--ink-3); color: var(--ink); }
+.plan-kind[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.plan-hint { flex: 1 1 220px; min-width: 0; margin: 0; font-size: var(--t-micro); line-height: 1.5; color: var(--ink-3); }
+
+/* 属性面板宽度随视口收放：桌面封顶 340px，窄一档时自然变窄，不另开断点 */
+.plan-body {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 340px);
+}
+.plan-stage { min-width: 0; min-height: 0; overflow: auto; background: var(--surface-sunken); }
+/* 画布按自己的宽高属性渲染：不能被 base 的 max-width: 100% 压回去，否则放大无效 */
+.plan-svg { display: block; max-width: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.plan-svg.is-drawing { cursor: crosshair; }
+.plan-svg:not(.is-drawing) [data-kind] { cursor: move; }
+
+.plan-side {
+  min-height: 0; overflow-y: auto;
+  padding: var(--s-5);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+.plan-side-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+.plan-side-head h2 { font-size: var(--t-lead); }
+.plan-side-head .micro { margin-top: 2px; }
+.plan-form { display: flex; flex-direction: column; gap: var(--s-4); }
+.plan-form .divider { margin: var(--s-1) 0; }
+.plan-form h3 { margin: 0; }
+.plan-form .metrics { gap: var(--s-4); }
+
+.plan-linked {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--accent-line); border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  transition: border-color var(--dur) var(--ease);
+}
+.plan-linked:hover { border-color: var(--accent); color: inherit; }
+.plan-linked-name { font-size: var(--t-small); font-weight: 600; color: var(--ink); }
+.plan-linked-meta { font-size: var(--t-micro); color: var(--accent-deep); }
+
+.plan-missing { flex: 1; display: grid; place-items: center; padding: var(--s-10) var(--page-pad); }
+
+/* 底图透明度：base 把所有 input 的 appearance 清掉了，滑块要自己画 */
+.plan-form input[type="range"] { width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+.plan-form input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: var(--surface-sunken); }
+.plan-form input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; margin-top: -6px;
+  border: 2px solid var(--surface-raised); border-radius: 50%;
+  background: var(--ink); box-shadow: var(--shadow-xs);
+}
+.plan-form input[type="range"]::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: var(--surface-sunken); }
+.plan-form input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--surface-raised); border-radius: 50%; background: var(--ink); }
+
+/* ---------- 画布图元 ----------
+   plan.js 只写 stroke-width，颜色和填充全部由这里决定；没写到的形状会按 SVG 默认画成黑块。 */
+:is(.plan-svg, .plan-preview) { --plan-paper: var(--surface-raised); }
+:is(.plan-svg, .plan-preview) text {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+  stroke: none;
+}
+:is(.plan-svg, .plan-preview) pattern path { stroke: var(--line-strong); }
+
+/* 纸、网格、外框、标尺 */
+.plan-paper { fill: var(--plan-paper); stroke: none; }
+.plan-frame { fill: none; stroke: var(--ink-3); }
+.plan-ruler path { fill: none; stroke: var(--ink-4); }
+.plan-ruler text { fill: var(--ink-3); }
+
+/* 房间：墨线勾边，淡淡一层暖色把面积托出来 */
+.plan-room rect { fill: color-mix(in srgb, var(--accent) 7%, transparent); stroke: var(--ink); }
+.plan-room-name { font-weight: 600; }
+.plan-room-dim { fill: var(--ink-3); }
+.plan-room.is-selected rect { stroke: var(--accent); stroke-width: 2.4; }
+
+/* 家具：白底盒子里画平面符号；关联了选品的用古铜标出 */
+.plan-item > g > rect { fill: var(--plan-paper); stroke: var(--ink-2); }
+.plan-item-glyph :is(rect, path, circle, ellipse) { fill: none; stroke: var(--ink-3); }
+.plan-item-label { fill: var(--ink-2); }
+.plan-item.is-linked > g > rect { fill: var(--accent-soft); stroke: var(--accent); }
+.plan-item.is-selected > g > rect { stroke: var(--accent); stroke-width: 2.2; }
+
+/* 门窗：先用药纸色把墙线断开，再画门扇 / 窗框 */
+.plan-hit { fill: transparent; stroke: none; pointer-events: all; }
+.plan-opening > path { fill: none; stroke: var(--ink); }
+.plan-opening > path:first-of-type { stroke: var(--plan-paper); }
+.plan-opening > rect:not(.plan-hit) { fill: var(--plan-paper); stroke: var(--ink); }
+.plan-opening.is-selected > path:not(:first-of-type),
+.plan-opening.is-selected > rect:not(.plan-hit) { stroke: var(--accent); }
+
+/* 点位 */
+.plan-mark-dot { fill: var(--plan-paper); stroke: var(--ink-2); }
+.plan-mark text { font-weight: 600; }
+.plan-mark .plan-mark-text { font-weight: 400; fill: var(--ink-3); }
+.plan-mark.is-selected .plan-mark-dot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+
+/* 尺寸标注 */
+.plan-dim path { fill: none; stroke: var(--accent); }
+.plan-dim-bg { fill: var(--plan-paper); stroke: none; }
+.plan-dim text { fill: var(--accent); font-weight: 600; }
+.plan-dim .plan-hit-line { stroke: transparent; }
+.plan-dim.is-selected path:not(.plan-hit-line) { stroke-width: 2; }
+
+/* 正在画的草稿 */
+.plan-draft { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-dasharray: 5 3; }
+.plan-draft-line { fill: none; stroke: var(--accent); stroke-dasharray: 5 3; }
+.plan-draft-text { fill: var(--accent); font-weight: 600; }
+
+/* 选中手柄 */
+.plan-handle-hit { fill: transparent; stroke: none; pointer-events: all; }
+.plan-handle { fill: var(--plan-paper); stroke: var(--accent); }
+.plan-handles g[data-handle="nw"], .plan-handles g[data-handle="se"] { cursor: nwse-resize; }
+.plan-handles g[data-handle="ne"], .plan-handles g[data-handle="sw"] { cursor: nesw-resize; }
+.plan-handles g[data-handle="p1"], .plan-handles g[data-handle="p2"] { cursor: move; }
+
+/* 选择工具下，悬停先给一点反馈 */
+.plan-svg:not(.is-drawing) .plan-room:hover rect,
+.plan-svg:not(.is-drawing) .plan-item:hover > g > rect,
+.plan-svg:not(.is-drawing) .plan-mark:hover .plan-mark-dot { stroke: var(--accent); }
+
+/* 列表页的缩略图不画标尺 */
+.plan-preview .plan-ruler { display: none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 899px) {
+  /* 手机上画布在上、属性在下，各占一半高度并各自滚动 */
+  .plan-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .plan-side { border-left: 0; border-top: 1px solid var(--line); }
+  .plan-tools { padding: var(--s-2) var(--s-4); gap: var(--s-2) var(--s-3); }
+  .plan-tool { height: 44px; padding: 0 var(--s-3); }
+  .plan-kind { height: 44px; padding: 0 var(--s-3); font-size: var(--t-small); }
+  .plan-hint { flex-basis: 100%; }
+}
+
+@media (max-width: 640px) {
+  .plan-bar { flex-wrap: wrap; row-gap: var(--s-1); padding: var(--s-2) var(--s-4); }
+  .plan-title { order: 3; flex: 1 0 100%; }
+  .plan-actions { margin-left: auto; }
+  /* 手机上画布只有二十几像素每米：尺寸和点位说明会压住房间名与家具名，先收起，
+     选中后仍能在下面的属性面板里看到 */
+  .plan-room-dim,
+  .plan-mark-text { display: none; }
+}
