@@ -56,7 +56,12 @@ function fullProjectData(projectId, userId) {
     images: db.prepare(`SELECT fi.id AS image_id,fi.file_id,fi.sort,f.original_name,f.mime,f.size FROM floorplan_images fi JOIN files f ON f.id=fi.file_id WHERE fi.project_id=? AND fi.floorplan_id=? ORDER BY fi.sort,fi.id`)
       .all(projectId, f.id).map(x => ({ ...x, url: `/api/files/${x.file_id}` })),
     rooms: db.prepare('SELECT * FROM rooms WHERE project_id=? AND floorplan_id=? ORDER BY id').all(projectId, f.id),
+    assets: db.prepare(`SELECT a.*, f.original_name, f.mime, f.size FROM floorplan_assets a JOIN files f ON f.id=a.file_id
+      WHERE a.project_id=? AND a.floorplan_id=? ORDER BY a.kind, a.sort, a.id`).all(projectId, f.id)
+      .map(x => ({ ...x, url: `/api/files/${x.file_id}` })),
     ai_analysis: f.ai_analysis_json ? JSON.parse(f.ai_analysis_json) : null,
+    ai_advice: f.design_advice_json ? JSON.parse(f.design_advice_json) : null,
+    ai_advice_at: f.design_advice_at || '',
     design: f.design_json ? JSON.parse(f.design_json) : null,
   }));
   const rooms = db.prepare('SELECT * FROM rooms WHERE project_id=? ORDER BY id').all(projectId);

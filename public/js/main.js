@@ -199,7 +199,7 @@ onAction('goto', el => go(el.dataset.route));
 listen('app:refresh', () => loadRoute({ keepScroll: true }));
 listen('auth:expired', () => { showAuth(); });
 listen('auth:login', () => showApp());
-window.addEventListener('hashchange', () => { if (store.S && !$('#app').hidden) loadRoute(); });
+window.addEventListener('hashchange', () => { if (store.S && !$('#app').hidden) { closeAllPanels(); loadRoute(); } });
 window.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllPanels(); });
 
 initDrawer();

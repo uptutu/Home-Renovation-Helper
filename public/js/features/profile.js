@@ -43,7 +43,11 @@ async function loadMembers() {
 }
 
 async function loadAdmin() {
-  state().adminArticles = await api('GET', '/api/admin/knowledge');
+  const [articles, cases] = await Promise.all([
+    api('GET', '/api/admin/knowledge'),
+    api('GET', '/api/admin/product-cases'),
+  ]);
+  Object.assign(state(), { adminArticles: articles, adminCases: cases });
 }
 
 async function loadProviders() {
@@ -261,6 +265,7 @@ function passwordPanel() {
 
 function adminPanel() {
   const list = state().adminArticles || [];
+  const cases = state().adminCases || [];
   return html`<section class="card">
     <div class="card-head">
       <h2>公共知识管理</h2>
@@ -275,6 +280,27 @@ function adminPanel() {
       <button class="btn btn-ghost btn-icon sm" type="button" data-action="admin-edit" data-id="${a.id}" aria-label="编辑 ${a.title}">${icon('edit', 'sm')}</button>
       <button class="btn btn-ghost btn-icon sm" type="button" data-action="admin-delete" data-id="${a.id}" aria-label="删除 ${a.title}">${icon('trash', 'sm')}</button>
     </div>`)}</div>` : emptyState({ compact: true, art: 'book', title: '还没有公共文章', text: '新建并发布第一篇公共知识。' })}
+  </section>
+  <section class="card" style="margin-top:var(--s-5)">
+    <div class="card-head">
+      <h2>选品案例管理</h2>
+      <button class="btn btn-sm btn-primary" type="button" data-action="admin-case-add">${icon('plus', 'sm')}新建案例</button>
+    </div>
+    <div class="notice">${icon('info', 'sm')}<span>案例对所有家庭可见。每条都必须有可核对的来源链接和采集日期，价格写采集时的公开价。</span></div>
+    ${cases.length ? html`<div class="list" style="margin-top:var(--s-4)">${cases.map(c => html`<div class="list-item">
+      <div class="body">
+        <p class="title">${c.title}</p>
+        <p class="meta">
+          <span class="chip ${c.status === 'published' ? 'chip-ok' : 'chip-outline'}">${c.status === 'published' ? '已发布' : '草稿'}</span>
+          <span>${c.category || '未分类'}</span>
+          <span>${c.city || '—'}</span>
+          ${c.collected_at ? html`<span>采集于 ${c.collected_at}</span>` : ''}
+        </p>
+        ${c.source_url ? html`<p class="meta truncate">${c.source_name || '来源'}｜${c.source_url}</p>` : ''}
+      </div>
+      <button class="btn btn-ghost btn-icon sm" type="button" data-action="admin-case-edit" data-id="${c.id}" aria-label="编辑 ${c.title}">${icon('edit', 'sm')}</button>
+      <button class="btn btn-ghost btn-icon sm" type="button" data-action="admin-case-delete" data-id="${c.id}" aria-label="删除 ${c.title}">${icon('trash', 'sm')}</button>
+    </div>`)}</div>` : emptyState({ compact: true, art: 'bag', title: '还没有案例', text: '新建一条来自公开渠道的真实选品案例。' })}
   </section>`;
 }
 
@@ -630,5 +656,72 @@ onAction('admin-delete', async el => {
     await loadAdmin();
     rerender();
     toast('文章已删除');
+  });
+});
+
+/* ---------- 选品案例管理（系统管理员） ---------- */
+const CASE_CATEGORIES = ['洁具', '家电', '家具软装', '门类', '瓷砖地板', '暖通', '电气', '厨房', '封窗', '全屋定制'];
+const CASE_BUDGETS = ['经济', '主流', '高端'];
+const CASE_STATUS = { draft: '草稿', published: '已发布' };
+
+function caseAdminForm(c = {}) {
+  return formModal({
+    title: c.id ? '编辑选品案例' : '新建选品案例', submit: '保存案例', wide: true,
+    fields: [
+      { name: 'title', label: '标题', value: c.title || '', required: true, span: true },
+      {
+        name: 'category', label: '分类', type: 'select', required: true,
+        options: `<option value="">请选择</option>` + CASE_CATEGORIES.map(x => `<option value="${x}" ${c.category === x ? 'selected' : ''}>${x}</option>`).join(''),
+      },
+      { name: 'room_type', label: '适用空间', value: c.room_type || '', placeholder: '客厅 / 卫生间…' },
+      { name: 'brand', label: '品牌', value: c.brand || '' },
+      { name: 'model_no', label: '型号', value: c.model_no || '' },
+      { name: 'spec', label: '规格', value: c.spec || '', span: true, placeholder: '尺寸、材质、系列等' },
+      { name: 'price_lo', label: '价格下限', type: 'number', value: c.price_lo ?? 0, min: 0, step: '0.01' },
+      { name: 'price_hi', label: '价格上限', type: 'number', value: c.price_hi ?? 0, min: 0, step: '0.01' },
+      { name: 'price_unit', label: '计价单位', value: c.price_unit || '', placeholder: '元/片 / 元/㎡ / 元/台' },
+      { name: 'style', label: '风格', value: c.style || '' },
+      {
+        name: 'budget_level', label: '预算档', type: 'select',
+        options: `<option value="">未指定</option>` + CASE_BUDGETS.map(x => `<option value="${x}" ${c.budget_level === x ? 'selected' : ''}>${x}</option>`).join(''),
+      },
+      { name: 'city', label: '城市', value: c.city || '' },
+      { name: 'summary', label: '案例背景', type: 'textarea', rows: 3, value: c.summary || '', span: true },
+      { name: 'pros', label: '优点', type: 'textarea', rows: 2, value: c.pros || '', span: true },
+      { name: 'cons', label: '缺点', type: 'textarea', rows: 2, value: c.cons || '', span: true },
+      { name: 'pitfalls', label: '避坑提醒', type: 'textarea', rows: 2, value: c.pitfalls || '', span: true },
+      { name: 'source_url', label: '来源链接', value: c.source_url || '', span: true, type: 'url', placeholder: 'https://' },
+      { name: 'source_name', label: '来源名称', value: c.source_name || '', placeholder: '站点名 / 作者 / 店名' },
+      { name: 'collected_at', label: '采集日期', value: c.collected_at || '', placeholder: '2026-12-05' },
+      {
+        name: 'status', label: '发布状态', type: 'select',
+        options: Object.entries(CASE_STATUS).map(([v, l]) => `<option value="${v}" ${(c.status || 'draft') === v ? 'selected' : ''}>${l}</option>`).join(''),
+      },
+      { name: 'sort', label: '排序（小的在前）', type: 'number', value: c.sort ?? 0, integer: true, min: -1000, max: 100000 },
+      { name: 'slug', label: 'URL Slug（留空自动生成）', value: c.slug || '', span: true },
+    ],
+    onSubmit: async f => {
+      await api(c.id ? 'PUT' : 'POST', c.id ? '/api/admin/product-cases/' + c.id : '/api/admin/product-cases', f);
+      await loadAdmin();
+      rerender();
+      toast('案例已保存');
+    },
+  });
+}
+
+onAction('admin-case-add', () => caseAdminForm());
+onAction('admin-case-edit', el => {
+  const c = (state().adminCases || []).find(x => x.id === Number(el.dataset.id));
+  if (c) caseAdminForm(c);
+});
+onAction('admin-case-delete', async el => {
+  const c = (state().adminCases || []).find(x => x.id === Number(el.dataset.id));
+  if (!c) return;
+  if (!(await confirmDialog({ title: '删除选品案例', message: `确定删除「${c.title}」吗？所有家庭都将看不到它。`, confirm: '删除', danger: true }))) return;
+  await guard(async () => {
+    await api('DELETE', '/api/admin/product-cases/' + c.id);
+    await loadAdmin();
+    rerender();
+    toast('案例已删除');
   });
 });

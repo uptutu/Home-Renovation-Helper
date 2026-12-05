@@ -4,10 +4,24 @@ import { html, raw, esc, toHtml, emit, onAction, onChange, onInput, debounce, mo
 import { store, api, reload, products, phases, rooms, phaseById, roomById, productById, budget, currentPhase } from '../api.js';
 import { icon } from '../icons.js';
 import { emptyState, openPanel, formModal, confirmDialog, toast, guard } from '../ui.js';
-import { query } from '../router.js';
+import { query, go } from '../router.js';
+import { renderCasesTab, loadCases, refreshCases, caseById, caseState } from './cases.js';
 
 const STATUS_CHIP = { pending: '', ordered: 'chip-info', arrived: 'chip-accent', installed: 'chip-ok', skipped: 'chip-outline' };
 const statusChip = s => html`<span class="chip ${STATUS_CHIP[s] || ''}">${PRODUCT_STATUSES[s] || s}</span>`;
+
+const productTab = () => (store.page.productTab ||= 'mine');
+
+/** 地址栏带 tab=cases 或 category 时直接落到案例页签。 */
+function resolveTab() {
+  const q = query();
+  if (q.tab === 'cases' || q.category) {
+    store.page.productTab = 'cases';
+    if (q.category) caseState().category = q.category;
+    return 'cases';
+  }
+  return productTab();
+}
 
 function queryState() {
   return (store.page.productQuery ||= { q: '', category: '', status: '', stage: '', room: '' });
@@ -89,18 +103,32 @@ export function renderProducts() {
   const q = queryState();
   const s = summary();
   const cats = [...new Set(products().map(p => p.category).filter(Boolean))];
-  return html`
+  const tab = resolveTab();
+  const head = html`
     <header class="page-head">
       <div>
         <p class="eyebrow">每一件，都有它的理由</p>
         <h1>选品</h1>
-        <p class="sub">先定预算，再定品牌型号。每一件都记下为什么选它，以后才不会后悔。</p>
+        <p class="sub">${tab === 'cases'
+          ? '先看别人家在真实预算下选了什么，再决定自己买什么。案例来自公开渠道，价格为采集时公开价。'
+          : '先定预算，再定品牌型号。每一件都记下为什么选它，以后才不会后悔。'}</p>
       </div>
       <div class="head-actions">
-        <button class="btn" type="button" data-action="ai-extract">${icon('sparkle', 'sm')}AI 解析录入</button>
-        <button class="btn btn-primary" type="button" data-action="add-product">${icon('plus', 'sm')}手动添加</button>
+        ${tab === 'mine' ? html`
+          <button class="btn" type="button" data-action="ai-extract">${icon('sparkle', 'sm')}AI 解析录入</button>
+          <button class="btn btn-primary" type="button" data-action="add-product">${icon('plus', 'sm')}手动添加</button>` : ''}
       </div>
     </header>
+
+    <div class="segmented" style="margin-bottom:var(--s-6)">
+      <button type="button" data-action="product-tab" data-tab="mine" aria-pressed="${tab === 'mine'}">我的选品</button>
+      <button type="button" data-action="product-tab" data-tab="cases" aria-pressed="${tab === 'cases'}">选品案例</button>
+    </div>`;
+
+  if (tab === 'cases') return html`${head}${renderCasesTab()}`;
+
+  return html`
+    ${head}
 
     <section class="card">
       <div class="metrics">
@@ -128,10 +156,19 @@ export function renderProducts() {
     <section class="section" id="product-results">${resultsHtml()}</section>`;
 }
 
-export function mountProducts() {
+export async function mountProducts() {
   const focus = query().focus;
   if (focus && productById(focus)) productDetail(focus);
+  if (resolveTab() === 'cases') {
+    await loadCases();
+    refreshCases();
+  }
 }
+
+onAction('product-tab', el => {
+  store.page.productTab = el.dataset.tab;
+  emit('app:refresh');
+});
 
 onAction('product-detail', el => productDetail(el.dataset.id));
 
@@ -210,6 +247,7 @@ export function productDetail(id) {
       ${p.note ? html`<div class="detail-note">${p.note}</div>` : ''}
       ${link ? html`<a class="link" href="${link}" target="_blank" rel="noopener" style="margin-top:12px">打开商品链接${icon('arrow-up-right', 'sm')}</a>` : ''}
       ${p.tips ? html`<div class="notice accent" style="margin-top:16px">${icon('info', 'sm')}<span>${p.tips}</span></div>` : ''}
+      ${p.category ? html`<div style="margin-top:16px"><button class="link" type="button" data-action="product-cases" data-category="${p.category}">看看「${p.category}」的选品案例${icon('chevron-right', 'sm')}</button></div>` : ''}
 
       <div id="product-ai" style="margin-top:20px">${verdictHtml(ai)}</div>`,
     foot: html`
@@ -264,6 +302,46 @@ async function saveProduct(p, f) {
   await reload();
   toast('选品已保存');
 }
+
+/** 案例的计价单位是「元/片」这种，换成选品数量单位「片」。 */
+const unitFrom = u => String(u || '').replace(/^元\s*\/\s*/, '').trim();
+
+/** 从案例预填选品表单：带上来源和避坑提醒，省得再抄一遍。 */
+export function startAddFromCase(c) {
+  if (!c) { toast('案例不存在', 'error'); return null; }
+  return formModal({
+    title: '从案例加入选品清单', submit: '加入选品清单', wide: true,
+    fields: productFields({
+      name: c.title, category: c.category, brand: c.brand, model_no: c.model_no,
+      spec_hint: c.spec, dims: '', price_lo: c.price_lo, price_hi: c.price_hi, unit: unitFrom(c.price_unit),
+      link: c.source_url,
+      note: [
+        `案例来源：${c.source_name || c.source_url}（采集于 ${c.collected_at || '—'}）`,
+        c.pros && `优点：${c.pros}`,
+        c.cons && `缺点：${c.cons}`,
+        c.pitfalls && `避坑：${c.pitfalls}`,
+        '价格为采集时公开价，以当地实际为准。',
+      ].filter(Boolean).join('\n'),
+    }),
+    onSubmit: async f => saveProduct({}, f),
+  });
+}
+
+onAction('case-add', el => {
+  const c = caseById(el.dataset.id);
+  if (!c) { toast('案例不存在', 'error'); return; }
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  startAddFromCase(c);
+});
+
+/** 从选品详情跳到同类案例页签。 */
+onAction('product-cases', el => {
+  const cat = el.dataset.category || '';
+  caseState().category = cat;
+  store.page.productTab = 'cases';
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  go(`products?tab=cases&category=${encodeURIComponent(cat)}`);
+});
 
 onAction('add-product', async () => {
   const cur = currentPhase();

@@ -55,12 +55,18 @@ export function openPanel({ title = '', sub = '', body = '', foot = '', wide = f
     if (!dismissible) return;
     if (e.target === overlay || e.target.closest('[data-close]')) close(null);
   });
+  // 统一关闭时走 close()，onClose 才会被调用，挂在弹层里的 Promise 不会悬着
+  overlay.__close = close;
   $$('button:not([type])', overlay).forEach(b => { b.type = 'button'; });
   if (onMount) onMount(panel, close);
   return { el: overlay, panel, close };
 }
 
 export function closeAllPanels() {
+  for (const el of $$('.overlay', layer())) {
+    if (typeof el.__close === 'function') el.__close(null);
+    else el.remove();
+  }
   layer().innerHTML = '';
 }
 

@@ -1,11 +1,12 @@
 /* 设计与户型：户型列表、户型档案（图片 / 房间 / AI 解读）。画布编辑器在 plan.js。 */
 
-import { html, raw, onAction, onChange, filesFromInput } from '../core.js';
+import { html, raw, esc, onAction, onChange, filesFromInput, filesWithNames } from '../core.js';
 import { store, api, reload, floorplans } from '../api.js';
 import { icon } from '../icons.js';
-import { emptyState, openPanel, formModal, confirmDialog, toast, guard } from '../ui.js';
+import { emptyState, openPanel, infoModal, formModal, confirmDialog, toast, guard, closeAllPanels } from '../ui.js';
 import { go } from '../router.js';
 import { renderPlan, mountPlan, previewSvg } from './plan.js';
+import { adviceHtml, registerRefresher } from './advice.js';
 
 export { renderPlan, mountPlan };
 
@@ -16,7 +17,12 @@ function planStats(p) {
   const d = p.design || {};
   const rooms = (d.rooms || []).length || p.rooms.length;
   const items = d.items || [];
-  return { rooms, items: items.length, linked: items.filter(i => i.product_id).length };
+  const assets = p.assets || [];
+  return {
+    rooms, items: items.length, linked: items.filter(i => i.product_id).length,
+    renders: assets.filter(a => a.kind === 'render').length,
+    docs: assets.filter(a => a.kind === 'cad').length,
+  };
 }
 
 function planCard(p) {
@@ -33,7 +39,10 @@ function planCard(p) {
       <div class="row-wrap">
         <span class="chip">${s.rooms} 个房间</span>
         ${s.items ? html`<span class="chip chip-accent">${s.items} 件家具</span>` : ''}
+        ${s.renders ? html`<span class="chip">${s.renders} 张效果图</span>` : ''}
+        ${s.docs ? html`<span class="chip chip-outline">${s.docs} 个设计文件</span>` : ''}
         ${p.ai_analysis ? html`<span class="chip chip-ok">已解读</span>` : ''}
+        ${p.ai_advice ? html`<span class="chip chip-info">有设计建议</span>` : ''}
       </div>
       <h2>${p.title}</h2>
       <p class="small muted">${meta || '面积与朝向待补充'}</p>
@@ -107,9 +116,51 @@ function analysisHtml(a, p, confirmable) {
   </div>`;
 }
 
+/* ---------- 户型附件：效果图与设计文件 ---------- */
+const rendersOf = p => (p.assets || []).filter(a => a.kind === 'render');
+const docsOf = p => (p.assets || []).filter(a => a.kind === 'cad');
+const roomName = (p, id) => p.rooms.find(r => r.id === Number(id))?.name || '';
+const roomOptions = (p, selected) =>
+  `<option value="">不指定房间</option>` +
+  p.rooms.map(r => `<option value="${r.id}" ${String(selected) === String(r.id) ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+
+function renderCard(p, r) {
+  const meta = [roomName(p, r.room_id), r.style, r.version, r.is_final ? '定稿' : ''].filter(Boolean).join(' · ');
+  return html`<figure class="plan-render">
+    <button class="plan-render-thumb" type="button" data-action="floorplan-render-view" data-id="${p.id}" data-asset="${r.id}"
+      aria-label="查看效果图 ${r.title || r.original_name || ''}">
+      <img src="${r.url}" alt="${r.title || r.original_name || '效果图'}" loading="lazy">
+    </button>
+    <figcaption>
+      <p class="title">${r.title || r.original_name || '效果图'}</p>
+      <p class="meta">${meta || '未填信息'}</p>
+      ${r.note ? html`<p class="meta clamp-2">${r.note}</p>` : ''}
+    </figcaption>
+    <div class="row-wrap plan-render-actions">
+      <button class="btn btn-ghost btn-icon sm" type="button" data-action="floorplan-render-edit" data-id="${p.id}" data-asset="${r.id}" aria-label="编辑效果图信息">${icon('edit', 'sm')}</button>
+      <button class="btn btn-ghost btn-icon sm" type="button" data-action="floorplan-render-delete" data-id="${p.id}" data-asset="${r.id}" aria-label="删除效果图">${icon('trash', 'sm')}</button>
+    </div>
+  </figure>`;
+}
+
+function docRow(p, d) {
+  const size = d.size ? `${Math.max(1, Math.round(d.size / 1024))} KB` : '';
+  return html`<div class="plan-doc">
+    <div class="body">
+      <p class="title"><a href="${d.url}" target="_blank" rel="noopener">${d.original_name || '设计文件'}</a></p>
+      <p class="meta">${[size, d.title, d.note].filter(Boolean).join(' · ') || '未填信息'}</p>
+    </div>
+    <button class="btn btn-ghost btn-icon sm" type="button" data-action="floorplan-doc-edit" data-id="${p.id}" data-asset="${d.id}" aria-label="编辑设计文件信息">${icon('edit', 'sm')}</button>
+    <button class="btn btn-ghost btn-icon sm" type="button" data-action="floorplan-doc-delete" data-id="${p.id}" data-asset="${d.id}" aria-label="删除设计文件">${icon('trash', 'sm')}</button>
+  </div>`;
+}
+
+/* ---------- AI 设计建议 ---------- */
 function archiveBody(p) {
   const pending = store.page.pendingAnalysis?.planId === p.id ? store.page.pendingAnalysis.analysis : null;
   const a = pending || p.ai_analysis;
+  const renders = rendersOf(p);
+  const docs = docsOf(p);
   return html`
     ${p.description ? html`<p class="small muted">${p.description}</p>` : ''}
     <div class="metrics" style="margin:var(--s-5) 0">
@@ -130,10 +181,33 @@ function archiveBody(p) {
 
     <div class="divider"></div>
     <div class="section-head">
+      <h3>效果图</h3>
+      <label class="btn btn-sm">${icon('upload', 'sm')}添加效果图<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden data-change="floorplan-renders" data-id="${p.id}"></label>
+    </div>
+    ${renders.length ? html`<div class="plan-renders">${renders.map(r => renderCard(p, r))}</div>`
+      : html`<p class="field-hint">还没有效果图。把设计师出的效果图按房间存在这里，AI 建议和选品推荐都会用上。</p>`}
+
+    <div class="divider"></div>
+    <div class="section-head">
+      <h3>设计文件</h3>
+      <label class="btn btn-sm">${icon('upload', 'sm')}添加文件<input type="file" accept=".dwg,.dxf,.skp,.max,.3ds,.obj,.fbx,.rvt,.pdf,image/*" multiple hidden data-change="floorplan-docs" data-id="${p.id}"></label>
+    </div>
+    ${docs.length ? html`<div class="list">${docs.map(d => docRow(p, d))}</div>`
+      : html`<p class="field-hint">还没有设计文件。支持 DWG、DXF、SketchUp、3ds Max、3DS、OBJ、FBX、RVT、PDF 和图片，单个不超过 40MB。</p>`}
+
+    <div class="divider"></div>
+    <div class="section-head">
       <h3>AI 解读</h3>
       ${pending ? '' : html`<button class="btn btn-sm" type="button" data-action="analyze-floorplan" data-id="${p.id}">${icon('sparkle', 'sm')}${a ? '重新解读' : '开始解读'}</button>`}
     </div>
     ${a ? analysisHtml(a, p, !!pending) : html`<p class="field-hint">让 AI 读一遍户型图，列出房间和需要现场确认的地方。尺寸仍要自己复核。</p>`}
+
+    <div class="divider"></div>
+    <div class="section-head">
+      <h3>AI 设计建议</h3>
+      <button class="btn btn-sm" type="button" data-action="floorplan-advice" data-surface="archive" data-id="${p.id}">${icon('sparkle', 'sm')}${p.ai_advice ? '重新生成' : '生成建议'}</button>
+    </div>
+    ${adviceHtml(p)}
 
     <div class="divider"></div>
     <div class="section-head">
@@ -168,8 +242,9 @@ function openArchive(id) {
 }
 
 onAction('floorplan-archive', el => openArchive(el.dataset.id));
+registerRefresher('archive', id => openArchive(id));
 onAction('archive-open-plan', el => {
-  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  closeAllPanels();
   go('plan/' + el.dataset.id);
 });
 
@@ -289,8 +364,117 @@ onAction('discard-floor-analysis', el => {
   openArchive(el.dataset.id);
 });
 
-/* ---------- 房间档案 ---------- */
-function roomForm(planId, r = {}) {
+/* ---------- 效果图与设计文件 ---------- */
+const ASSET_BATCH = 10;
+
+async function uploadAssets(floorplanId, kind, items) {
+  for (let i = 0; i < items.length; i += ASSET_BATCH) {
+    await api('POST', `/api/floorplans/${floorplanId}/assets`, { kind, items: items.slice(i, i + ASSET_BATCH) });
+  }
+  await reload();
+  openArchive(floorplanId);
+  toast(kind === 'render' ? '效果图已添加' : '设计文件已添加');
+}
+
+onChange('floorplan-renders', el => guard(async () => {
+  const id = Number(el.dataset.id);
+  const items = await filesWithNames(el);
+  if (!items.length) return;
+  await uploadAssets(id, 'render', items.map(f => ({ ...f, title: String(f.name || '').replace(/\.[^.]+$/, '') })));
+}));
+
+onChange('floorplan-docs', el => guard(async () => {
+  const id = Number(el.dataset.id);
+  const items = await filesWithNames(el, { cad: true });
+  if (!items.length) return;
+  await uploadAssets(id, 'cad', items);
+}));
+
+const assetOf = (p, id, kind) => (p?.assets || []).find(a => a.id === Number(id) && a.kind === kind) || null;
+
+onAction('floorplan-render-view', el => {
+  const p = planById(el.dataset.id);
+  const r = assetOf(p, el.dataset.asset, 'render');
+  if (!r) return;
+  const meta = [roomName(p, r.room_id), r.style, r.version, r.is_final ? '定稿' : ''].filter(Boolean).join(' · ');
+  infoModal({
+    title: r.title || r.original_name || '效果图', sub: meta, wide: true,
+    body: html`<img class="plan-view-img" src="${r.url}" alt="${r.title || '效果图'}">${r.note ? html`<p class="small muted" style="margin-top:var(--s-4)">${r.note}</p>` : ''}`,
+  });
+});
+
+onAction('floorplan-render-edit', async el => {
+  const p = planById(el.dataset.id);
+  const r = assetOf(p, el.dataset.asset, 'render');
+  if (!r) return;
+  await formModal({
+    title: '编辑效果图信息', submit: '保存', wide: true,
+    fields: [
+      { name: 'title', label: '标题', value: r.title, span: true },
+      { name: 'room_id', label: '对应房间', type: 'select', options: roomOptions(p, r.room_id), span: true },
+      { name: 'style', label: '风格', value: r.style, placeholder: '现代简约 / 奶油风…' },
+      { name: 'version', label: '版本', value: r.version, placeholder: 'V1 / 方案二' },
+      { name: 'source', label: '来源', value: r.source, placeholder: '设计师 / 效果图公司' },
+      { name: 'is_final', label: '这是定稿', type: 'checkbox', value: r.is_final },
+      { name: 'note', label: '备注', type: 'textarea', rows: 2, value: r.note, span: true },
+    ],
+    onSubmit: async f => {
+      await api('PUT', `/api/floorplans/${p.id}/assets/${r.id}`, f);
+      await reload();
+      openArchive(p.id);
+      toast('已保存');
+    },
+  });
+});
+
+onAction('floorplan-render-delete', async el => {
+  const p = planById(el.dataset.id);
+  const r = assetOf(p, el.dataset.asset, 'render');
+  if (!r) return;
+  if (!(await confirmDialog({ title: '删除效果图', message: `确定删除「${r.title || r.original_name}」吗？`, confirm: '删除', danger: true }))) return;
+  await guard(async () => {
+    await api('DELETE', `/api/floorplans/${p.id}/assets/${r.id}`);
+    await reload();
+    openArchive(p.id);
+    toast('效果图已删除');
+  });
+});
+
+onAction('floorplan-doc-edit', async el => {
+  const p = planById(el.dataset.id);
+  const d = assetOf(p, el.dataset.asset, 'cad');
+  if (!d) return;
+  await formModal({
+    title: '编辑设计文件信息', submit: '保存', wide: true,
+    fields: [
+      { name: 'title', label: '标题', value: d.title, span: true },
+      { name: 'version', label: '版本', value: d.version, placeholder: 'V1 / 方案二' },
+      { name: 'source', label: '来源', value: d.source, placeholder: '设计师 / 深化单位' },
+      { name: 'note', label: '备注', type: 'textarea', rows: 3, value: d.note, span: true },
+    ],
+    onSubmit: async f => {
+      await api('PUT', `/api/floorplans/${p.id}/assets/${d.id}`, f);
+      await reload();
+      openArchive(p.id);
+      toast('已保存');
+    },
+  });
+});
+
+onAction('floorplan-doc-delete', async el => {
+  const p = planById(el.dataset.id);
+  const d = assetOf(p, el.dataset.asset, 'cad');
+  if (!d) return;
+  if (!(await confirmDialog({ title: '删除设计文件', message: `确定删除「${d.original_name}」吗？文件会一并清理。`, confirm: '删除', danger: true }))) return;
+  await guard(async () => {
+    await api('DELETE', `/api/floorplans/${p.id}/assets/${d.id}`);
+    await reload();
+    openArchive(p.id);
+    toast('设计文件已删除');
+  });
+});
+
+/* ---------- 房间档案 ---------- */function roomForm(planId, r = {}) {
   return formModal({
     title: r.id ? '编辑房间' : '添加房间', submit: '保存房间',
     fields: [

@@ -11,6 +11,14 @@ const ALLOWED = new Map([
   ['image/png', '.png'], ['image/jpeg', '.jpg'], ['image/webp', '.webp'], ['image/gif', '.gif'],
   ['application/pdf', '.pdf'],
 ]);
+// 设计文件（CAD、建模软件导出件）：按扩展名白名单，单个上限 40MB。
+const MAX_CAD_SIZE = 40 * 1024 * 1024;
+const CAD_EXT = new Map([
+  ['.dwg', 'application/acad'], ['.dxf', 'application/dxf'], ['.skp', 'application/vnd.sketchup.skp'],
+  ['.max', 'application/octet-stream'], ['.3ds', 'application/x-3ds'], ['.obj', 'model/obj'],
+  ['.fbx', 'application/octet-stream'], ['.rvt', 'application/octet-stream'],
+]);
+const MARKUP_HEAD = /^\s*(?:\uFEFF)?</;
 const MAX_PROJECT_FILES = 5000;
 const MAX_PROJECT_BYTES = 500 * 1024 * 1024;
 
@@ -39,8 +47,34 @@ function validateDataUrl(dataUrl) {
   return { mime, ext, buf };
 }
 
+/** 设计文件校验：按扩展名白名单，挡住伪装成 CAD 的网页或可执行文件。 */
+function validateCad(dataUrl, originalName) {
+  const m = /^data:([^;]*);base64,([\s\S]+)$/.exec(String(dataUrl || ''));
+  if (!m) throw httpError('文件格式不正确');
+  const ext = path.extname(String(originalName || '')).toLowerCase();
+  const mime = CAD_EXT.get(ext);
+  if (!mime) throw httpError('设计文件只支持 DWG、DXF、SketchUp、3ds Max、3DS、OBJ、FBX、RVT');
+  const buf = Buffer.from(m[2], 'base64');
+  if (!buf.length) throw httpError('文件内容为空');
+  if (buf.length > MAX_CAD_SIZE) throw httpError('单个设计文件不能超过 40MB');
+  const head = buf.subarray(0, 512).toString('latin1');
+  if (MARKUP_HEAD.test(head) || head.startsWith('MZ') || head.startsWith('PK')) {
+    throw httpError('文件内容与扩展名不符，请上传真实的设计文件');
+  }
+  return { mime, ext, buf };
+}
+
+/** 普通上传只收图片和 PDF；allowCad 时额外允许设计文件扩展名。 */
+function validateUpload(dataUrl, options = {}) {
+  if (options.allowCad) {
+    const ext = path.extname(String(options.originalName || '')).toLowerCase();
+    if (CAD_EXT.has(ext)) return validateCad(dataUrl, options.originalName);
+  }
+  return validateDataUrl(dataUrl);
+}
+
 function saveDataUrl(dataUrl, options = {}) {
-  const { mime, ext, buf } = validateDataUrl(dataUrl);
+  const { mime, ext, buf } = validateUpload(dataUrl, options);
   checkUploadGuard(options.userId, buf.length);
   checkProjectQuota(options.projectId, buf.length);
   const storedName = crypto.randomBytes(16).toString('hex') + ext;
@@ -127,6 +161,7 @@ function fileIdFromUrl(url) {
 function isFileReferenced(fileId) {
   if (db.prepare('SELECT 1 AS ok FROM record_photos WHERE file_id=? LIMIT 1').get(fileId)) return true;
   if (db.prepare('SELECT 1 AS ok FROM floorplan_images WHERE file_id=? LIMIT 1').get(fileId)) return true;
+  if (db.prepare('SELECT 1 AS ok FROM floorplan_assets WHERE file_id=? LIMIT 1').get(fileId)) return true;
   if (db.prepare('SELECT 1 AS ok FROM family_knowledge_attachments WHERE file_id=? LIMIT 1').get(fileId)) return true;
   if (db.prepare('SELECT 1 AS ok FROM knowledge_media WHERE file_id=? LIMIT 1').get(fileId)) return true;
   if (db.prepare('SELECT 1 AS ok FROM checkpoints WHERE image=? LIMIT 1').get(`/api/files/${fileId}`)) return true;
@@ -169,8 +204,11 @@ function publicFileView(file) {
 
 module.exports = {
   MAX_FILE_SIZE,
+  MAX_CAD_SIZE,
   ALLOWED,
+  CAD_EXT,
   validateDataUrl,
+  validateCad,
   saveDataUrl,
   saveBuffer,
   getFile,

@@ -6,6 +6,8 @@ import { round3, toMm, fromMm, fmtMm, fmtSize, fmtArea, fmtAreaOf, SNAP_MM, NUDG
 import { store, api, reload, floorplans, products, productById } from '../api.js';
 import { icon } from '../icons.js';
 import { toast, formModal, guard, emptyState } from '../ui.js';
+import { openAdvicePanel } from './advice.js';
+import { openCadImport } from './cad.js';
 
 const MARGIN = 0.6; // 画布四周留给标尺的边距（米）
 
@@ -855,6 +857,8 @@ export function renderPlan(id) {
           <button class="btn btn-ghost btn-icon sm" type="button" data-action="plan-undo" aria-label="撤销">${icon('undo', 'sm')}</button>
           <button class="btn btn-ghost btn-icon sm" type="button" data-action="plan-zoom-out" aria-label="缩小">${icon('minus', 'sm')}</button>
           <button class="btn btn-ghost btn-icon sm" type="button" data-action="plan-zoom-in" aria-label="放大">${icon('plus', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" type="button" data-action="plan-import-cad" aria-label="导入 CAD 设计文件">${icon('upload', 'sm')}</button>
+          <button class="btn btn-ghost btn-icon sm" type="button" data-action="plan-advice" aria-label="AI 设计建议">${icon('sparkle', 'sm')}</button>
           <button class="btn btn-sm btn-primary" type="button" data-action="plan-save">${icon('save', 'sm')}保存</button>
         </div>
       </header>
@@ -896,6 +900,49 @@ onAction('plan-deselect', () => select(null));
 onAction('plan-delete', deleteSel);
 onAction('plan-undo', undo);
 onAction('plan-save', () => save());
+onAction('plan-advice', () => { if (editor) openAdvicePanel(editor.id); });
+onAction('plan-import-cad', async () => {
+  if (!editor) return;
+  const r = await openCadImport({
+    floorplanId: editor.id,
+    existing: { rooms: editor.design.rooms.length, items: editor.design.items.length },
+  });
+  if (r) applyCadImport(r);
+});
+
+/** 把 CAD 导入结果写进画布：底图 + 房间 + 门窗 + 家具。 */
+function applyCadImport(r) {
+  const d = editor.design;
+  if (r.clear) {
+    d.rooms = [];
+    d.items = [];
+    d.openings = [];
+  }
+  d.underlay = { file_id: r.fileId, opacity: 0.45, x: 0, y: 0, w: fromMm(r.widthMm), h: fromMm(r.heightMm) };
+  d.size.w = clamp(Math.ceil(d.underlay.w + 1), 2, 120);
+  d.size.h = clamp(Math.ceil(d.underlay.h + 1), 2, 120);
+  for (const room of r.rooms) {
+    d.rooms.push({
+      id: uid(), name: room.name, type: room.type,
+      x: fromMm(room.x), y: fromMm(room.y), w: fromMm(room.w), h: fromMm(room.h), room_id: null,
+    });
+  }
+  for (const o of r.openings) {
+    d.openings.push({ id: uid(), kind: o.kind, x: fromMm(o.x), y: fromMm(o.y), w: fromMm(o.w), rot: o.rot });
+  }
+  for (const it of r.items) {
+    const obj = {
+      id: uid(), kind: it.kind, name: it.name,
+      x: fromMm(it.x - it.w / 2), y: fromMm(it.y - it.h / 2),
+      w: fromMm(it.w), h: fromMm(it.h), rot: it.rot,
+      room_id: null, product_id: null, note: '',
+    };
+    autoRoom(obj);
+    d.items.push(obj);
+  }
+  commit();
+  toast(`已导入：${r.rooms.length} 个房间、${r.openings.length} 个门窗、${r.items.length} 件家具`);
+}
 onAction('plan-rot', el => {
   const o = selObj();
   if (!o) return;

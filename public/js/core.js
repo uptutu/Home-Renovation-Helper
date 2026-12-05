@@ -175,6 +175,40 @@ export async function filesFromInput(input, compress = true) {
   return out;
 }
 
+/* 设计文件（CAD、建模软件导出件）：按扩展名白名单，单个上限 40MB。 */
+const CAD_MIME = {
+  dwg: 'application/acad', dxf: 'application/dxf', skp: 'application/vnd.sketchup.skp',
+  max: 'application/octet-stream', '3ds': 'application/x-3ds', obj: 'model/obj',
+  fbx: 'application/octet-stream', rvt: 'application/octet-stream',
+};
+const MAX_CAD_FILE = 40 * 1024 * 1024;
+const toBase64 = buf => {
+  let s = '';
+  const u8 = new Uint8Array(buf);
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+/**
+ * 读文件并带上原始文件名。cad 为真时按设计文件扩展名白名单放行（不做压缩，原样上传）。
+ */
+export async function filesWithNames(input, { cad = false } = {}) {
+  const out = [];
+  for (const f of input.files || []) {
+    if (cad) {
+      const ext = String(f.name || '').split('.').pop().toLowerCase();
+      const mime = CAD_MIME[ext];
+      if (!mime) throw new Error(`「${f.name}」不是支持的设计文件格式`);
+      if (f.size > MAX_CAD_FILE) throw new Error(`「${f.name}」超过 40MB`);
+      out.push({ name: f.name, data: `data:${mime};base64,${toBase64(await readAs(f, 'readAsArrayBuffer'))}` });
+    } else {
+      out.push({ name: f.name, data: await prepareFile(f) });
+    }
+  }
+  input.value = '';
+  return out;
+}
+
 export const fileUrl = f => f?.url || (f?.file_id ? '/api/files/' + f.file_id : '');
 export const safeUrl = v => {
   try {

@@ -69,7 +69,9 @@ async function handleApi(req, res, pathname, u) {
       e.code = 'password_change_required';
       throw e;
     }
-    const maxBytes = pathname === '/api/backup/import' ? 120 * 1024 * 1024 : pathname.startsWith('/api/auth/') ? 16 * 1024 : 20 * 1024 * 1024;
+    const maxBytes = pathname === '/api/backup/import' ? 120 * 1024 * 1024
+      : /^\/api\/floorplans\/\d+\/assets$/.test(pathname) ? 60 * 1024 * 1024
+      : pathname.startsWith('/api/auth/') ? 16 * 1024 : 20 * 1024 * 1024;
     const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req, maxBytes) : {};
     const ctx = { req, res, params, query, body, session, user, project: session ? currentProject(session, user) : null };
     await r.handler(ctx);

@@ -61,6 +61,35 @@
 .ai-result { display: flex; flex-direction: column; gap: var(--s-3); }
 .ai-result h4 { font-size: var(--t-small); font-weight: 600; color: var(--ink-2); margin-top: var(--s-2); }
 
+/* ---------- 户型档案：效果图与设计文件 ---------- */
+.plan-renders {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s-4);
+}
+.plan-render {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  margin: 0; padding: var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+}
+.plan-render-thumb {
+  display: block; width: 100%; padding: 0; border: 0; background: none;
+  border-radius: var(--r-xs); overflow: hidden; cursor: zoom-in;
+}
+.plan-render-thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.plan-render figcaption { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-render .title { font-size: var(--t-small); font-weight: 600; color: var(--ink); }
+.plan-render .meta { font-size: var(--t-micro); color: var(--ink-3); }
+.plan-render-actions { margin-top: auto; }
+
+.plan-doc { display: flex; align-items: center; gap: var(--s-3); }
+.plan-doc .body { min-width: 0; flex: 1; }
+.plan-doc .title { font-size: var(--t-small); font-weight: 600; }
+.plan-doc .title a { color: inherit; }
+.plan-doc .meta { font-size: var(--t-micro); color: var(--ink-3); }
+
+.plan-view-img { display: block; width: 100%; height: auto; border-radius: var(--r-sm); }
+
 .plan-bullets { display: flex; flex-direction: column; gap: var(--s-2); padding-left: 1.1em; }
 .plan-bullets li { list-style: disc; font-size: var(--t-small); line-height: 1.65; color: var(--ink-2); }
 .plan-bullets li::marker { color: var(--accent); }
@@ -252,6 +281,35 @@
 
 /* 列表页的缩略图不画标尺 */
 .plan-preview .plan-ruler { display: none; }
+
+/* ---------- CAD 导入向导 ---------- */
+.cad-import {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  gap: var(--s-5); align-items: start;
+}
+.cad-preview-wrap { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.cad-preview {
+  width: 100%; height: auto; max-height: 58vh;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: #fff; object-fit: contain;
+}
+.cad-options { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.cad-checks { display: flex; flex-direction: column; gap: var(--s-2); }
+.cad-layers {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  max-height: 220px; overflow-y: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+}
+.cad-counts {
+  margin-top: var(--s-4); padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm); background: var(--surface-sunken);
+  font-size: var(--t-small); color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .cad-import { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 899px) {

@@ -7,6 +7,7 @@ const { handleApi, fail, sendJson } = require('./http');
 const { getSession, cleanupExpiredSessions } = require('./auth');
 const { getFile, readFileBuffer } = require('./files');
 const { seedKnowledge } = require('./knowledge-seed');
+const { seedProductCases } = require('./product-cases-seed');
 const { db } = require('./db');
 const guard = require('./guard');
 
@@ -17,6 +18,7 @@ require('./routes/floorplans');
 require('./routes/knowledge');
 require('./routes/ai');
 require('./routes/backup');
+require('./routes/product-cases');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const MIME = {
@@ -66,10 +68,12 @@ async function serveFile(req, res, pathname) {
   if (guard.isDisabled(user)) { sendJson(res, 403, { ok: false, error: '该账号已被停用，请联系管理员' }); return true; }
   const file = getFile(Number(m[1]), user);
   const buf = readFileBuffer(file);
+  // 图片和 PDF 内联预览，其余（CAD 等）一律作为附件下载，避免浏览器直接渲染不可信内容。
+  const inline = /^(image\/(png|jpeg|webp|gif)|application\/pdf)$/.test(file.mime);
   res.writeHead(200, {
-    'Content-Type': file.mime,
+    'Content-Type': inline ? file.mime : 'application/octet-stream',
     'Content-Length': buf.length,
-    'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.original_name)}`,
+    'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(file.original_name)}`,
     'Cache-Control': 'private, max-age=3600',
     'X-Content-Type-Options': 'nosniff',
   });
@@ -109,6 +113,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 seedKnowledge(db).then(() => {
+  try { console.log(`已写入选品案例: ${seedProductCases(db)} 条`); } catch (e) { console.error('选品案例写入失败:', e.message); }
   try { console.log(`已清理过期会话: ${cleanupExpiredSessions()} 条`); } catch (e) { console.error('会话清理失败:', e.message); }
   try { console.log(`已回收过期限流计数: ${guard.cleanupExpiredCounters()} 行`); } catch (e) { console.error('限流计数回收失败:', e.message); }
   try { guard.logGuardConfig(); } catch (e) { console.error('护栏配置输出失败:', e.message); }

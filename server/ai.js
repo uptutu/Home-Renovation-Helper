@@ -7,6 +7,7 @@ const { db, getSetting } = require('./db');
 const { MASTER_KEY } = require('./config');
 const { httpError } = require('./tenancy');
 const knowledge = require('./knowledge');
+const designCheck = require('./design-check');
 const { getFile, fileToDataUrl } = require('./files');
 
 const activeCalls = new Map();
@@ -223,7 +224,7 @@ function parseJson(raw, fallback = null) {
 function projectContext(projectId) {
   const p = db.prepare('SELECT * FROM projects WHERE id=?').get(projectId);
   const phases = db.prepare('SELECT id,name,is_current,done_at,plan_start,plan_end FROM phases WHERE project_id=? ORDER BY sort').all(projectId);
-  const products = db.prepare('SELECT id,name,category,brand,model_no,dims,status,price_actual FROM products WHERE project_id=? ORDER BY id').all(projectId);
+  const products = db.prepare('SELECT id,name,category,brand,model_no,dims,status,price_lo,price_hi,price_actual FROM products WHERE project_id=? ORDER BY id').all(projectId);
   const rooms = db.prepare('SELECT id,name,type,area,length,width FROM rooms WHERE project_id=? ORDER BY id').all(projectId);
   const knowledge = db.prepare("SELECT id,title,content_md,type,status FROM family_knowledge WHERE project_id=? AND status='confirmed' ORDER BY updated_at DESC LIMIT 30").all(projectId);
   return { project: p, phases, products, rooms, knowledge };
@@ -323,6 +324,120 @@ async function analyzeFloorplan({ userId, projectId, floorplanId }) {
   });
 }
 
+const ADVICE_PROMPT = `你是谨慎的室内设计顾问。用户会提供户型图、效果图和画布数据。
+只能引用给出的尺寸和「几何体检」结果，不得编造尺寸、品牌、型号和价格；看不清的地方写进 questions，不要猜。
+涉及承重结构、燃气、电路时必须写进 risks，并建议由合格专业人员现场确认。
+区分「公共通用建议」「当前家庭已知事实」「需要现场确认的假设」。
+输出严格 JSON：
+{"summary":"","layout":[],"dimensions":[],"style":[],"products":[],"risks":[],"questions":[],"next_steps":[]}
+layout/dimensions/style/products 的每一项是 {"title":"","detail":"","priority":"high|medium|low"}；
+risks/questions/next_steps 的每一项是一句话字符串。`;
+
+function adviceText(projectId, plan, design, renders) {
+  const ctx = projectContext(projectId);
+  const p = ctx.project || {};
+  const phase = (ctx.phases || []).find(x => x.is_current);
+  const lines = [];
+  lines.push(`户型：${plan.title || '未命名'}`);
+  lines.push(`项目：${p.name || ''}｜城市 ${p.city || '未填'}｜套内 ${p.area_inner || 0} ㎡｜建筑 ${p.area_build || 0} ㎡｜方式 ${p.mode || '未填'}｜风格 ${p.style || '未填'}｜预算上限 ${p.budget_cap || 0}`);
+  if (phase) lines.push(`当前阶段：${phase.name}`);
+  lines.push('');
+  lines.push('【画布事实】');
+  lines.push(designCheck.describeDesign(design || {}));
+  lines.push('');
+  lines.push('【几何体检结果】');
+  const issues = designCheck.checkDesign(design || {});
+  if (!issues.length) lines.push('- 没有发现可以从画布算出的尺寸问题');
+  for (const i of issues) lines.push(`- [${i.severity}] ${i.title}：${i.detail}`);
+  if (renders.length) {
+    lines.push('');
+    lines.push('【效果图清单】');
+    for (const r of renders) lines.push(`- ${r.title || '效果图'}${r.style ? `｜风格 ${r.style}` : ''}${r.version ? `｜${r.version}` : ''}${r.is_final ? '｜定稿' : ''}${r.note ? `｜${r.note}` : ''}`);
+  }
+  const linked = (ctx.products || []).filter(x => x.status !== 'skipped');
+  if (linked.length) {
+    lines.push('');
+    lines.push('【已关联选品】');
+    for (const x of linked.slice(0, 40)) {
+      lines.push(`- ${x.name}${x.brand ? `（${x.brand}${x.model_no ? ' ' + x.model_no : ''}）` : ''}｜${x.category || '未分类'}｜${x.dims || '尺寸未填'}｜预算 ${x.price_lo}-${x.price_hi}｜${x.status}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+function normalizeAdvice(raw) {
+  const groups = ['layout', 'dimensions', 'style', 'products'];
+  const out = { summary: '', layout: [], dimensions: [], style: [], products: [], risks: [], questions: [], next_steps: [] };
+  if (!raw || typeof raw !== 'object') return out;
+  out.summary = String(raw.summary || '').slice(0, 2000);
+  for (const g of groups) {
+    const list = Array.isArray(raw[g]) ? raw[g] : [];
+    out[g] = list.filter(x => x && typeof x === 'object').map(x => ({
+      title: String(x.title || '').slice(0, 120),
+      detail: String(x.detail || '').slice(0, 2000),
+      priority: ['high', 'medium', 'low'].includes(x.priority) ? x.priority : 'medium',
+    })).filter(x => x.title || x.detail).slice(0, 20);
+  }
+  for (const k of ['risks', 'questions', 'next_steps']) {
+    const list = Array.isArray(raw[k]) ? raw[k] : [];
+    out[k] = list.map(x => String(x || '').trim()).filter(Boolean).slice(0, 20);
+  }
+  return out;
+}
+
+const MATCH_PROMPT = `你是装修选品顾问。用户会给出项目情况和一批真实选品案例。
+只能从给定案例里挑选并排序，case_id 必须来自列表；不得编造品牌、型号、价格，也不得补充列表之外的信息。
+每条说明为什么适合这个项目，以及需要注意什么。输出严格 JSON：
+{"matches":[{"case_id":0,"fit":1,"reason":"","caution":""}],"gaps":[],"advice":""}
+fit 为 1-5，5 最合适；gaps 写没有合适案例的品类；advice 给一句总体建议。`;
+
+/** 按项目情况给案例排序并说明理由。只排序和解释，不新增信息。 */
+async function matchCases({ userId, cases, context }) {
+  return withAiCall(userId, 'case_match', async () => {
+    const provider = getDefaultProvider(userId);
+    const list = cases.map(c => `编号 ${c.id}｜${c.category}｜${c.title}｜${c.brand} ${c.model_no}｜${c.spec}｜${c.price_lo}-${c.price_hi} ${c.price_unit}｜${c.style}｜${c.budget_level}｜${c.city}｜优点：${c.pros}｜缺点：${c.cons}｜避坑：${c.pitfalls}`).join('\n');
+    const raw = await callChat(provider, [
+      { role: 'system', content: MATCH_PROMPT },
+      { role: 'user', content: `${context}\n\n案例：\n${list}` },
+    ], { json: true });
+    const parsed = parseJson(raw, { matches: [], gaps: [], advice: '' });
+    return {
+      provider: provider.name,
+      matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+      gaps: Array.isArray(parsed.gaps) ? parsed.gaps.map(x => String(x || '').trim()).filter(Boolean).slice(0, 20) : [],
+      advice: String(parsed.advice || '').slice(0, 1000),
+    };
+  });
+}
+
+/** AI 设计建议：基于户型图、效果图和画布数据给设计建议。 */
+async function designAdvice({ userId, projectId, floorplanId }) {
+  return withAiCall(userId, 'design_advice', async () => {
+    const provider = getDefaultProvider(userId, 'vision');
+    const plan = db.prepare('SELECT * FROM floorplans WHERE id=? AND project_id=?').get(floorplanId, projectId);
+    if (!plan) throw httpError('户型不存在', 404);
+    const design = plan.design_json ? JSON.parse(plan.design_json) : null;
+    const planImages = db.prepare('SELECT file_id FROM floorplan_images WHERE floorplan_id=? ORDER BY sort,id LIMIT 2').all(floorplanId);
+    const renders = db.prepare("SELECT file_id,title,style,version,is_final,note FROM floorplan_assets WHERE floorplan_id=? AND project_id=? AND kind='render' ORDER BY is_final DESC, sort, id LIMIT 4").all(floorplanId, projectId);
+    const hasRoom = !!(design && (design.rooms || []).length);
+    if (!planImages.length && !renders.length && !hasRoom) throw httpError('先上传户型图或效果图，或在画布上画出房间');
+
+    const parts = [{ type: 'text', text: adviceText(projectId, plan, design, renders) }];
+    for (const row of [...planImages, ...renders]) {
+      const file = getFile(row.file_id, { id: userId });
+      parts.push({ type: 'image_url', image_url: { url: fileToDataUrl(file) } });
+    }
+    const raw = await callChat(provider, [
+      { role: 'system', content: ADVICE_PROMPT },
+      { role: 'user', content: parts },
+    ], { json: true });
+    const advice = normalizeAdvice(parseJson(raw, {}));
+    const at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    db.prepare('UPDATE floorplans SET design_advice_json=?,design_advice_at=? WHERE id=?').run(JSON.stringify(advice), at, plan.id);
+    return { provider: provider.name, advice, created_at: at };
+  });
+}
+
 async function summarizeText({ userId, text, instruction = '请提炼成可执行的家装知识笔记，保留关键数字、决策死线和待确认问题。' }) {
   return withAiCall(userId, 'summarize', async () => {
     const provider = getDefaultProvider(userId);
@@ -367,6 +482,8 @@ module.exports = {
   extractProduct,
   verifyProduct,
   analyzeFloorplan,
+  designAdvice,
+  matchCases,
   summarizeText,
   testProvider,
   usageSummary,

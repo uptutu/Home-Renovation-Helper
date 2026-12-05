@@ -668,7 +668,7 @@ const CASES = [
     brand: '里林设计',
     model_no: '成都半包装修（全案托管 · 菜单式报价 86 项）',
     spec: '127㎡ 成都高新区住宅，含设计费 + 施工费 + 辅材费，主材自购；通铺地砖、无主灯、全屋定制柜',
-    price_lo: 148000,
+    price_lo: 180000,
     price_hi: 180000,
     price_unit: '元/套',
     style: '现代简约',
@@ -683,4 +683,27 @@ const CASES = [
     collected_at: '2026-12-05',
   },
 ];
-module.exports = { CASES };
+
+/**
+ * 把种子案例写进案例库。slug 已存在的跳过，方便以后补充新案例而不覆盖管理员的修改。
+ * 返回本次新增的条数。
+ */
+function seedProductCases(db) {
+  const insert = db.prepare(`INSERT INTO product_cases
+    (slug, category, room_type, title, brand, model_no, spec, price_lo, price_hi, price_unit,
+     style, budget_level, city, summary, pros, cons, pitfalls, source_url, source_name, collected_at, status, sort)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'published',?)
+    ON CONFLICT(slug) DO NOTHING`);
+  let added = 0;
+  CASES.forEach((c, i) => {
+    const r = insert.run(
+      c.slug, c.category, c.room_type || '', c.title, c.brand || '', c.model_no || '', c.spec || '',
+      c.price_lo || 0, c.price_hi || 0, c.price_unit || '', c.style || '', c.budget_level || '', c.city || '',
+      c.summary || '', c.pros || '', c.cons || '', c.pitfalls || '', c.source_url || '', c.source_name || '',
+      c.collected_at || '', i);
+    if (r.changes) added++;
+  });
+  return added;
+}
+
+module.exports = { CASES, seedProductCases };

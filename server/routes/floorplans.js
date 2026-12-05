@@ -17,6 +17,33 @@ function room(projectId, id) {
   if (!r) throw tenancy.httpError('房间不存在', 404);
   return r;
 }
+/** 关联房间：不存在是 404，属于别的项目是 403（与画布设计的跨项目校验一致）。 */
+function roomRef(projectId, roomId) {
+  if (roomId === undefined || roomId === null || roomId === '') return null;
+  const id = Number(roomId);
+  if (!Number.isInteger(id)) throw tenancy.httpError('房间不存在', 404);
+  const r = db.prepare('SELECT * FROM rooms WHERE id=?').get(id);
+  if (!r) throw tenancy.httpError('房间不存在', 404);
+  if (r.project_id !== projectId) throw tenancy.httpError('关联的房间不属于当前项目', 403);
+  return id;
+}
+
+/* ---------- 户型附件：效果图与设计文件 ---------- */
+const ASSET_LIMITS = { render: 60, cad: 30, perRequest: 10 };
+
+function assetRows(projectId, floorplanId, ids = null) {
+  const where = ids ? `AND a.id IN (${ids.map(() => '?').join(',')})` : '';
+  const args = ids ? [projectId, floorplanId, ...ids] : [projectId, floorplanId];
+  return db.prepare(`SELECT a.*, f.original_name, f.mime, f.size FROM floorplan_assets a JOIN files f ON f.id=a.file_id
+    WHERE a.project_id=? AND a.floorplan_id=? ${where} ORDER BY a.sort, a.id`).all(...args)
+    .map(x => ({ ...x, url: `/api/files/${x.file_id}` }));
+}
+
+function asset(projectId, floorplanId, id) {
+  const row = db.prepare('SELECT * FROM floorplan_assets WHERE id=? AND floorplan_id=? AND project_id=?').get(id, floorplanId, projectId);
+  if (!row) throw tenancy.httpError('附件不存在', 404);
+  return row;
+}
 
 route('POST', '/api/floorplans', async ctx => {
   const projectId = pid(ctx); const f = ctx.body;
@@ -62,8 +89,63 @@ route('PUT', '/api/floorplans/:id', async ctx => {
 route('DELETE', '/api/floorplans/:id', async ctx => {
   const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
   const fileIds = db.prepare('SELECT file_id FROM floorplan_images WHERE floorplan_id=? AND project_id=?').all(p.id, projectId).map(x => x.file_id);
+  const assetFiles = db.prepare('SELECT file_id FROM floorplan_assets WHERE floorplan_id=? AND project_id=?').all(p.id, projectId).map(x => x.file_id);
   db.prepare('DELETE FROM floorplans WHERE id=?').run(p.id);
-  files.cleanupFiles(fileIds, ctx.user);
+  files.cleanupFiles([...fileIds, ...assetFiles], ctx.user);
+  ok(ctx.res, {});
+});
+
+route('POST', '/api/floorplans/:id/assets', async ctx => {
+  const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
+  const kind = v.oneOf(ctx.body.kind, ['render', 'cad'], '文件类型');
+  const items = Array.isArray(ctx.body.items) ? ctx.body.items : [];
+  if (!items.length) throw tenancy.httpError('请选择文件');
+  if (items.length > ASSET_LIMITS.perRequest) throw tenancy.httpError(`一次最多上传 ${ASSET_LIMITS.perRequest} 个文件`);
+  const count = db.prepare('SELECT COUNT(*) c FROM floorplan_assets WHERE floorplan_id=? AND kind=?').get(p.id, kind).c;
+  if (count + items.length > ASSET_LIMITS[kind]) {
+    throw tenancy.httpError(kind === 'render' ? `这个户型的效果图已达 ${ASSET_LIMITS.render} 张上限` : `这个户型的设计文件已达 ${ASSET_LIMITS.cad} 个上限`);
+  }
+  const created = tenancy.transaction(() => {
+    const out = [];
+    let sort = db.prepare('SELECT COALESCE(MAX(sort),-1)+1 s FROM floorplan_assets WHERE floorplan_id=? AND kind=?').get(p.id, kind).s;
+    for (const item of items) {
+      const name = v.text(item.name, '文件名', { required: true, max: 255 });
+      const saved = files.saveDataUrl(item.data, { projectId, userId: ctx.user.id, originalName: name, allowCad: kind === 'cad' });
+      if (kind === 'render' && !/^image\//.test(saved.mime)) throw tenancy.httpError('效果图只能是图片');
+      const roomId = roomRef(projectId, item.room_id);
+      const r = db.prepare(`INSERT INTO floorplan_assets(project_id,floorplan_id,file_id,kind,room_id,title,style,source,version,is_final,note,sort,created_by)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, p.id, saved.id, kind, roomId,
+        v.text(item.title, '标题', { max: 200 }), v.text(item.style, '风格', { max: 100 }),
+        v.text(item.source, '来源', { max: 100 }), v.text(item.version, '版本', { max: 50 }),
+        item.is_final ? 1 : 0, v.text(item.note, '备注', { max: 2000 }), sort++, ctx.user.id);
+      out.push(Number(r.lastInsertRowid));
+    }
+    return out;
+  });
+  ok(ctx.res, { assets: assetRows(projectId, p.id, created) });
+});
+
+route('PUT', '/api/floorplans/:id/assets/:assetId', async ctx => {
+  const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
+  const row = asset(projectId, p.id, Number(ctx.params.assetId));
+  const f = ctx.body;
+  const roomId = f.room_id === undefined ? row.room_id : roomRef(projectId, f.room_id);
+  db.prepare('UPDATE floorplan_assets SET title=?,style=?,source=?,version=?,is_final=?,note=?,room_id=? WHERE id=?')
+    .run(f.title === undefined ? row.title : v.text(f.title, '标题', { max: 200 }),
+      f.style === undefined ? row.style : v.text(f.style, '风格', { max: 100 }),
+      f.source === undefined ? row.source : v.text(f.source, '来源', { max: 100 }),
+      f.version === undefined ? row.version : v.text(f.version, '版本', { max: 50 }),
+      f.is_final === undefined ? row.is_final : (f.is_final ? 1 : 0),
+      f.note === undefined ? row.note : v.text(f.note, '备注', { max: 2000 }),
+      roomId, row.id);
+  ok(ctx.res, { assets: assetRows(projectId, p.id, [row.id]) });
+});
+
+route('DELETE', '/api/floorplans/:id/assets/:assetId', async ctx => {
+  const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
+  const row = asset(projectId, p.id, Number(ctx.params.assetId));
+  db.prepare('DELETE FROM floorplan_assets WHERE id=?').run(row.id);
+  files.cleanupFiles([row.file_id], ctx.user);
   ok(ctx.res, {});
 });
 
@@ -107,6 +189,12 @@ route('DELETE', '/api/rooms/:id', async ctx => {
 route('POST', '/api/floorplans/:id/analyze', async ctx => {
   const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
   const result = await ai.analyzeFloorplan({ userId: ctx.user.id, projectId, floorplanId: p.id });
+  ok(ctx.res, result);
+});
+
+route('POST', '/api/floorplans/:id/advice', async ctx => {
+  const projectId = pid(ctx); const p = plan(projectId, Number(ctx.params.id));
+  const result = await ai.designAdvice({ userId: ctx.user.id, projectId, floorplanId: p.id });
   ok(ctx.res, result);
 });
 

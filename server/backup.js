@@ -1,6 +1,6 @@
 const { db, SCHEMA_VERSION } = require('./db');
 const { fullProjectData } = require('./project-data');
-const { saveBuffer, ALLOWED, listReferencedProjectFiles } = require('./files');
+const { saveBuffer, ALLOWED, CAD_EXT, listReferencedProjectFiles } = require('./files');
 const { createZip, readZip } = require('./zip');
 const { httpError, transaction } = require('./tenancy');
 const { sanitizeDesign } = require('./design');
@@ -27,7 +27,7 @@ function importProject(buffer, householdId, userId) {
   const entries = readZip(buffer);
   if (entries.length > 1000) throw httpError('备份条目过多，最多支持 1000 个文件');
   const totalBytes = entries.reduce((s, e) => s + e.data.length, 0);
-  if (totalBytes > 200 * 1024 * 1024) throw httpError('备份解压后总大小不能超过 200MB');
+  if (totalBytes > 500 * 1024 * 1024) throw httpError('备份解压后总大小不能超过 500MB');
   const projectEntry = entries.find(e => e.name === 'project.json');
   if (!projectEntry) throw httpError('备份缺少 project.json');
   let payload;
@@ -57,7 +57,9 @@ function importProject(buffer, householdId, userId) {
       const stored = e.name.slice(6);
       const item = manifestByName.get(stored);
       if (!item) continue;
-      if (!ALLOWED.has(String(item.mime || '').toLowerCase())) throw httpError(`备份包含不支持的文件类型: ${item.mime}`);
+      const mime = String(item.mime || '').toLowerCase();
+      const ext = require('path').extname(String(item.original_name || stored)).toLowerCase();
+      if (!ALLOWED.has(mime) && !CAD_EXT.has(ext)) throw httpError(`备份包含不支持的文件类型: ${item.mime}`);
       const saved = saveBuffer(e.data, { projectId, userId, originalName: item.original_name || stored, mime: item.mime });
       createdPaths.push(saved.path);
       fileMap.set(item.id, saved.id);
@@ -99,12 +101,13 @@ function importProject(buffer, householdId, userId) {
     for (const f of p.floorplans || []) {
       let designJson = '';
       try { if (f.design_json) designJson = JSON.stringify(sanitizeDesign(JSON.parse(f.design_json))); } catch { designJson = ''; }
-      const r = db.prepare(`INSERT INTO floorplans(project_id,title,description,area_build,area_inner,rooms_count,floor_height,orientation,notes,ai_analysis_json,design_json,created_by,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(f.title, '户型名称', { required: true, max: 200 }),
+      const r = db.prepare(`INSERT INTO floorplans(project_id,title,description,area_build,area_inner,rooms_count,floor_height,orientation,notes,ai_analysis_json,design_json,design_advice_json,design_advice_at,created_by,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, v.text(f.title, '户型名称', { required: true, max: 200 }),
         v.text(f.description, '户型说明', { max: 10000 }), v.num(f.area_build, '建筑面积', { min: 0, max: 100000 }),
         v.num(f.area_inner, '套内面积', { min: 0, max: 100000 }), v.num(f.rooms_count, '房间数', { integer: true, min: 0, max: 1000 }),
         v.num(f.floor_height, '层高', { min: 0, max: 100 }), v.text(f.orientation, '朝向', { max: 50 }),
-        v.text(f.notes, '户型备注', { max: 10000 }), f.ai_analysis_json || '', designJson, userId,
+        v.text(f.notes, '户型备注', { max: 10000 }), f.ai_analysis_json || '', designJson,
+        f.design_advice_json || '', f.design_advice_at || '', userId,
         v.text(f.created_at, '创建时间', { max: 50 }), v.text(f.updated_at, '更新时间', { max: 50 }));
       floorplanMap.set(f.id, Number(r.lastInsertRowid));
       for (const img of f.images || []) if (fileMap.has(img.file_id)) db.prepare('INSERT INTO floorplan_images(project_id,floorplan_id,file_id,sort) VALUES (?,?,?,?)')
@@ -120,6 +123,21 @@ function importProject(buffer, householdId, userId) {
         v.num(room.width, '房间宽度', { min: 0, max: 100000 }), v.text(room.notes, '房间备注', { max: 10000 }),
         userId, v.text(room.created_at, '创建时间', { max: 50 }));
       roomMap.set(room.id, Number(r.lastInsertRowid));
+    }
+
+    // 户型附件（效果图与设计文件）跟着新项目的编号走。
+    for (const f of p.floorplans || []) {
+      const newPlanId = floorplanMap.get(f.id);
+      if (!newPlanId) continue;
+      for (const a of f.assets || []) {
+        if (!fileMap.has(a.file_id)) continue;
+        const r = db.prepare(`INSERT INTO floorplan_assets(project_id,floorplan_id,file_id,kind,room_id,title,style,source,version,is_final,note,sort,created_by)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(projectId, newPlanId, fileMap.get(a.file_id),
+          a.kind === 'cad' ? 'cad' : 'render', a.room_id ? (roomMap.get(a.room_id) || null) : null,
+          v.text(a.title, '标题', { max: 200 }), v.text(a.style, '风格', { max: 100 }), v.text(a.source, '来源', { max: 100 }),
+          v.text(a.version, '版本', { max: 50 }), v.num(a.is_final, '定稿标记', { integer: true, min: 0, max: 1 }),
+          v.text(a.note, '备注', { max: 2000 }), v.num(a.sort, '排序', { integer: true, min: 0, max: 100000 }), userId);
+      }
     }
 
     const productMap = new Map();
