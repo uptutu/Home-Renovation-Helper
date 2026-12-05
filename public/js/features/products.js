@@ -6,6 +6,7 @@ import { icon } from '../icons.js';
 import { emptyState, openPanel, formModal, confirmDialog, toast, guard } from '../ui.js';
 import { query, go } from '../router.js';
 import { renderCasesTab, loadCases, refreshCases, caseById, caseState } from './cases.js';
+import { renderProductCompare } from './product-compare.js';
 
 const STATUS_CHIP = { pending: '', ordered: 'chip-info', arrived: 'chip-accent', installed: 'chip-ok', skipped: 'chip-outline' };
 const statusChip = s => html`<span class="chip ${STATUS_CHIP[s] || ''}">${PRODUCT_STATUSES[s] || s}</span>`;
@@ -19,6 +20,10 @@ function resolveTab() {
     store.page.productTab = 'cases';
     if (q.category) caseState().category = q.category;
     return 'cases';
+  }
+  if (q.tab === 'compare') {
+    store.page.productTab = 'compare';
+    return 'compare';
   }
   return productTab();
 }
@@ -111,6 +116,8 @@ export function renderProducts() {
         <h1>选品</h1>
         <p class="sub">${tab === 'cases'
           ? '先看别人家在真实预算下选了什么，再决定自己买什么。案例来自公开渠道，价格为采集时公开价。'
+          : tab === 'compare'
+            ? '把看中的型号放在一起比较，再结合项目预算挑出更合适的方案。'
           : '先定预算，再定品牌型号。每一件都记下为什么选它，以后才不会后悔。'}</p>
       </div>
       <div class="head-actions">
@@ -122,10 +129,12 @@ export function renderProducts() {
 
     <div class="segmented" style="margin-bottom:var(--s-6)">
       <button type="button" data-action="product-tab" data-tab="mine" aria-pressed="${tab === 'mine'}">我的选品</button>
+      <button type="button" data-action="product-tab" data-tab="compare" aria-pressed="${tab === 'compare'}">对比推荐</button>
       <button type="button" data-action="product-tab" data-tab="cases" aria-pressed="${tab === 'cases'}">选品案例</button>
     </div>`;
 
   if (tab === 'cases') return html`${head}${renderCasesTab()}`;
+  if (tab === 'compare') return html`${head}${renderProductCompare()}`;
 
   return html`
     ${head}
@@ -167,7 +176,7 @@ export async function mountProducts() {
 
 onAction('product-tab', el => {
   store.page.productTab = el.dataset.tab;
-  emit('app:refresh');
+  go(el.dataset.tab === 'mine' ? 'products' : `products?tab=${el.dataset.tab}`);
 });
 
 onAction('product-detail', el => productDetail(el.dataset.id));

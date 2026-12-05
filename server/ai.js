@@ -410,6 +410,83 @@ async function matchCases({ userId, cases, context }) {
   });
 }
 
+const COMPARE_PRODUCTS_PROMPT = `你是谨慎的家装选品顾问。比较用户提供的候选产品，结合本次预算和项目剩余预算给出选择建议。
+只能使用输入中提供的产品信息，不得编造品牌、型号、参数、价格或售后政策。价格为空时明确标记待询价。
+综合规格匹配、价格、耐用性信息、已知风险和预算给出建议。信息不足时降低确定性，并列出下单前要确认的问题。
+输出严格 JSON：
+{"winner":0,"summary":"","watchouts":[],"options":[{"reason":"","score":0,"caution":""}]}
+winner 是从 0 开始的候选序号。options 必须按输入顺序一一对应，score 为 0-100 的相对适合度，不代表客观质量认证。`;
+
+async function compareProductOptions({ userId, candidates, targetBudget, project }) {
+  return withAiCall(userId, 'product_compare', async () => {
+    const provider = getDefaultProvider(userId);
+    const options = candidates.map((candidate, index) => ({
+      index,
+      ...candidate,
+      estimated_total: candidate.price == null ? null : Math.round(candidate.price * candidate.qty * 100) / 100,
+    }));
+    const context = {
+      project: {
+        name: project.name || '',
+        city: project.city || '',
+        style: project.style || '',
+        renovation_budget: project.renovation_budget,
+        spent: project.spent,
+        remaining_budget: project.remaining_budget,
+      },
+      target_budget: targetBudget || null,
+      candidates: options,
+    };
+    const raw = await callChat(provider, [
+      { role: 'system', content: COMPARE_PRODUCTS_PROMPT },
+      { role: 'user', content: JSON.stringify(context, null, 2) },
+    ], { json: true });
+    let parsed;
+    try {
+      parsed = parseJson(raw);
+    } catch {
+      throw httpError('AI 对比结果无法解析，请重试');
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+      || !Number.isInteger(parsed.winner) || parsed.winner < 0 || parsed.winner >= options.length
+      || !Array.isArray(parsed.options) || parsed.options.length !== options.length) {
+      throw httpError('AI 对比结果不完整，请重试');
+    }
+    const winner = parsed.winner;
+    const advice = parsed.options;
+    const limits = [
+      Number(targetBudget) > 0 ? Number(targetBudget) : null,
+      project.remaining_budget == null ? null : Number(project.remaining_budget),
+    ].filter(value => value != null);
+    const limit = limits.length ? Math.min(...limits) : 0;
+    return {
+      provider: provider.name,
+      winner,
+      summary: String(parsed.summary || '').slice(0, 2000),
+      watchouts: Array.isArray(parsed.watchouts) ? parsed.watchouts.map(x => String(x || '').trim()).filter(Boolean).slice(0, 10) : [],
+      project_remaining: project.remaining_budget,
+      remaining_budget: project.remaining_budget,
+      options: options.map((candidate, index) => {
+        const result = advice[index] || {};
+        const overBudget = limits.length > 0 && candidate.estimated_total != null && candidate.estimated_total > limit;
+        return {
+          name: candidate.name,
+          brand: candidate.brand,
+          model_no: candidate.model_no,
+          spec: candidate.spec,
+          price: candidate.price,
+          qty: candidate.qty,
+          total: candidate.estimated_total,
+          score: Math.max(0, Math.min(100, Math.round(Number(result.score) || 0))),
+          reason: String(result.reason || '').slice(0, 1000),
+          caution: String(result.caution || '').slice(0, 1000),
+          budget_fit: candidate.estimated_total == null ? '价格待确认' : overBudget ? '超过本次或项目可用预算' : limits.length ? '在可用预算内' : '未设置预算上限',
+        };
+      }),
+    };
+  });
+}
+
 /** AI 设计建议：基于户型图、效果图和画布数据给设计建议。 */
 async function designAdvice({ userId, projectId, floorplanId }) {
   return withAiCall(userId, 'design_advice', async () => {
@@ -484,6 +561,7 @@ module.exports = {
   analyzeFloorplan,
   designAdvice,
   matchCases,
+  compareProductOptions,
   summarizeText,
   testProvider,
   usageSummary,

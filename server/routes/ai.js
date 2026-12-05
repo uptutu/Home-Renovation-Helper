@@ -1,6 +1,7 @@
 const { db } = require('../db');
 const tenancy = require('../tenancy');
 const ai = require('../ai');
+const v = require('../validation');
 const { route, ok, requireCurrentProject } = require('../http');
 
 function normalizeCapabilities(input) {
@@ -60,4 +61,36 @@ route('GET', '/api/ai/history', async ctx => {
 
 route('POST', '/api/ai/summarize', async ctx => {
   ok(ctx.res, await ai.summarizeText({ userId: ctx.user.id, text: ctx.body.text || '', instruction: ctx.body.instruction }));
+});
+
+route('POST', '/api/ai/product-compare', async ctx => {
+  const project = requireCurrentProject(ctx);
+  const input = Array.isArray(ctx.body.candidates) ? ctx.body.candidates : [];
+  if (input.length < 2 || input.length > 6) throw tenancy.httpError('请提供 2 到 6 个候选产品');
+  const candidates = input.map((candidate, index) => {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) throw tenancy.httpError(`候选 ${index + 1} 信息格式不正确`);
+    const price = candidate.price == null || candidate.price === ''
+      ? null
+      : v.num(candidate.price, `候选 ${index + 1} 单价`, { min: 0, max: 1e9 });
+    return {
+      name: v.text(candidate.name, `候选 ${index + 1} 名称`, { required: true, max: 200 }),
+      brand: v.text(candidate.brand, '品牌', { max: 100 }),
+      model_no: v.text(candidate.model_no, '型号', { max: 200 }),
+      spec: v.text(candidate.spec, '规格和备注', { max: 2000 }),
+      price,
+      qty: v.num(candidate.qty, `候选 ${index + 1} 数量`, { min: 0.01, max: 1000000, default: 1 }),
+    };
+  });
+  const targetBudget = v.num(ctx.body.target_budget, '本次选品预算', { min: 0, max: 1e12, default: 0 });
+  const projectBudget = Number(project.budget_cap) || 0;
+  const productSpend = db.prepare('SELECT COALESCE(SUM(qty * COALESCE(price_actual, 0)), 0) total FROM products WHERE project_id=?').get(project.id).total;
+  const changeSpend = db.prepare('SELECT COALESCE(SUM(amount), 0) total FROM changes WHERE project_id=?').get(project.id).total;
+  const spent = Number(productSpend) + Number(changeSpend);
+  const remainingBudget = projectBudget ? Math.max(0, projectBudget - spent) : null;
+  ok(ctx.res, await ai.compareProductOptions({
+    userId: ctx.user.id,
+    candidates,
+    targetBudget,
+    project: { ...project, spent, remaining_budget: remainingBudget, renovation_budget: projectBudget },
+  }));
 });
