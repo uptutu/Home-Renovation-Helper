@@ -16,6 +16,33 @@
 - 家庭业务数据共享；账号、会话、AI Key 按用户私有。
 - Owner/Member 都可协作编辑；Owner 管理邀请、成员、所有权、家庭/项目删除和备份。
 - 邀请码哈希存储，默认 7 天有效，可重复使用、可撤销。
+- 公开注册默认关闭式准入：`closed` / `invite`（默认，需要一次性邀请码）/ `open`；`REGISTRATION_MODE` 环境变量优先于 `app_settings.registration_mode`。
+- 注册邀请码与家庭邀请码是两套东西：前者是全局准入码（sha256 存储、可用次数、过期、停用），后者是家庭内成员邀请。
+- 注册与登录的限流计数持久化在 `guard_counters`，阈值来自 `app_settings`，可用环境变量临时覆盖。
+- `guard_counters` 每行带 `expires_at`（窗口到期时间），启动时与每小时回收过期行。
+- **计数表按维度独立限额**：IP 维度（`register:ip:*`、`login:ip:*`）上限默认 20000 行（`GUARD_MAX_COUNTER_ROWS`），
+  pair 维度（`register:pair:*`、`login:pair:*`）上限默认 5000 行（`GUARD_MAX_PAIR_COUNTER_ROWS`），互不占用配额。
+  否则攻击者轮换邮箱就能用 pair 行占满整张表，让无关用户的新注册被 429 拒绝（跨用户 DoS）。
+- pair 维度容量耗尽时：不再写新的 pair 行，但**绝不因此拒绝任何请求**（fail-open），IP 维度限流照常生效，并做限频告警。
+- IP 维度容量耗尽时：只 429 掉「需要新建 IP 维度 key」的请求（原因明确），已有 key 的计数照常递增，其它已有 IP 桶不受影响；
+  容量不足也**不会让任何一次登录失败**被误判成 429（登录路径上的计数写入是 fail-open）。
+  取舍：全局行数上限是硬约束，此时「第一次出现的新 IP」会暂时被挡下，直到有过期行被回收。
+- 登录流程顺序：先做 IP 维度判定与计数，再写 pair 计数；**写 pair 计数永远不是拒绝登录的理由**。
+- 「单 IP + 邮箱 10 次 / 10 分钟」为持久化计数（key 为 `login:pair:<sha256>` 哈希，不落明文 IP 与邮箱），只统计失败尝试。
+- 客户端 IP：`TRUST_PROXY=1` 时取 `X-Forwarded-For` 最右侧一跳（可信代理覆盖真实 IP），否则用 socket 地址。
+  `TRUSTED_PROXY_IPS` 为**三态**：留空 = 不采信 XFF（回退 socket 地址，伪造头无法分桶，但反代后共用一个 IP 桶）；
+  `*` = 显式信任任意直连对端（信任契约）；具体 IP / CIDR 列表 = 只信任命中的对端，否则忽略该头并计数告警。
+- **显式警告：`TRUSTED_PROXY_IPS` 留空或为 `*` 都不可信。**
+  生产必须配置具体 IP / CIDR（示例 `TRUST_PROXY=1` + `TRUSTED_PROXY_IPS=172.20.0.1`），
+  且反向代理必须以 `header_up X-Forwarded-For {remote_host}` **覆盖**该头；服务启动时会打印当前生效的 IP 识别模式与关键阈值。
+- **显式警告：未开启 `TRUST_PROXY` 时全站共用一个代理 IP 桶**（默认不采信 X-FF 是安全的，但会误伤共享出口/NAT 场景）。
+  这类部署建议放宽阈值：`LOGIN_PER_IP_10MIN=40`、`REGISTER_PER_IP_HOUR=10`。
+- `X-Forwarded-For` 取值先做 IP 合法性校验，非 IP 字符串一律丢弃，不会成为独立分桶 key；IPv6 用 WHATWG URL 规范化（压缩 + 小写）；
+  IPv4-mapped IPv6（`::ffff:192.0.2.1` 与 `::ffff:c000:201` 等写法）统一归一成 IPv4，同一地址只落一个桶。
+- 资源护栏：单用户存储 200MB、单用户 5 个项目、单用户 10 个活跃会话、上传前检查数据目录至少剩余 2GB；超限的会话删除最旧的，过期会话启动时与每小时清理。
+- 上传前的磁盘水位检查在 `statfs` 失败时保守拒绝上传（返回明确错误并告警一次），不再失败开放。
+- 项目数上限在 `tenancy.transaction()` 内部判定，避免并发下的 TOCTOU；备份导入同样受项目数上限约束。
+- 账号可被停用（`users.disabled_at`），停用后会话立即失效且无法登录；系统管理员账号不可停用。
 
 ## 数据模型
 
@@ -76,3 +103,10 @@
 - 单实例 Node.js + SQLite WAL + 持久化数据目录。
 - 公网必须 HTTPS 反向代理；生产开启 Secure Cookie。
 - 不做多实例水平扩展；未来可迁移到 PostgreSQL + 对象存储。
+
+## UI/UX
+
+- 家册保留奶油纸、暖红操作色、深墨正文与原有品牌标志；系统宋体用于标题，系统无衬线用于正文。
+- 桌面端使用固定侧栏展示全部应用路由；小屏使用六项底部导航，增项与提醒同时从看板快捷入口和抽屉导航进入。
+- 登录、看板与弹层按真实家庭装修工作流设计。看板优先显示当前阶段和接下来提醒，预算与快捷记录排在阶段路线预览之前。原生 `<dialog>` 提供模态焦点管理；强制改密流程保持不可通过 Escape 关闭。
+- 动效采用无依赖 CSS 与 Web Animations API，使用 transform / opacity 并遵循 `prefers-reduced-motion`。营销站的独立 Hero、一节一屏和 shader 规则不适用于登录后的数据工作区，具体范围与验收记录在 `docs/uiux-plan.md`。

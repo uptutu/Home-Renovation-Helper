@@ -66,6 +66,81 @@ npm run migrate:legacy -- --email alex@example.com --name alex --password "你�
 npm run reset-password -- --email user@example.com
 ```
 
+## 注册准入与护栏
+
+注册默认是**邀请制**（`REGISTRATION_MODE=invite`），可用 `app_settings.registration_mode` 或环境变量切换，
+环境变量优先。模式取 `closed`（拒绝一切注册）、`invite`（需要一次性邀请码）、`open`（开放注册）。
+
+```bash
+npm run admin:registration -- mode              # 查看当前模式与来源
+npm run admin:registration -- mode open         # 切换模式（写数据库）
+npm run admin:registration -- code --count 3 --days 7 --max-uses 1 --label "发给朋友"
+npm run admin:registration -- stats             # 用户数、近 7 天注册、当前限流计数
+npm run admin:registration -- disable a@example.com
+npm run admin:registration -- enable a@example.com
+```
+
+邀请码明文只在生成时打印一次，库里只存 sha256；系统管理员账号不可被停用。
+
+服务端还有多维硬上限，阈值存放在 `app_settings`，可用同名环境变量临时覆盖：
+
+| 维度 | 默认值 | 环境变量 |
+| --- | --- | --- |
+| 单 IP 每小时注册 | 5 | `REGISTER_PER_IP_HOUR` |
+| 单 IP 每天注册 | 20 | `REGISTER_PER_IP_DAY` |
+| 全球每天注册 | 50 | `REGISTER_GLOBAL_DAY` |
+| 注册用户总数 | 200 | `MAX_USERS` |
+| 单 IP 每 10 分钟登录失败 | 20 | `LOGIN_PER_IP_10MIN` |
+| 单 IP + 邮箱每 10 分钟登录失败 | 10 | `LOGIN_PER_PAIR_10MIN` |
+| 单用户存储配额 | 200MB | `USER_STORAGE_BYTES` |
+| 单用户项目数 | 5 | `MAX_PROJECTS_PER_USER` |
+| 单用户活跃会话 | 10 | `MAX_SESSIONS_PER_USER` |
+| 数据目录最低剩余空间 | 2GB | `MIN_FREE_DISK_BYTES` |
+| IP 维度计数表最大行数 | 20000 | `GUARD_MAX_COUNTER_ROWS` |
+| pair 维度计数表最大行数 | 5000 | `GUARD_MAX_PAIR_COUNTER_ROWS` |
+
+计数持久化在 SQLite 的 `guard_counters` 表，重启不丢；每行带 `expires_at`，启动时与每小时回收过期行。
+
+计数表按维度独立限额：**IP 维度**（`register:ip:*`、`login:ip:*`）与 **pair 维度**
+（`register:pair:*`、`login:pair:*`）各有自己的行数上限，互不占用配额。
+pair 维度容量耗尽时只停止写入新的 pair 行，**不会拒绝任何请求**（fail-open，IP 维度限流照常生效）；
+IP 维度容量耗尽时只 429 掉「需要新建 IP 维度 key」的请求（错误原因明确）：
+已有 key 的计数照常递增，其它已有 IP 桶不受影响，并且**不会让任何一次登录失败**被误判成 429。
+（全局行数上限的固有取舍：此时「第一次出现的新 IP」会暂时被挡下，直到有过期行被回收。）
+
+### IP 识别（重要）
+
+客户端 IP 的识别模式由 `TRUST_PROXY` 与 `TRUSTED_PROXY_IPS` 共同决定，**服务启动时会打印当前生效的模式与关键阈值**：
+
+| `TRUST_PROXY` | `TRUSTED_PROXY_IPS` | 生效行为 |
+| --- | --- | --- |
+| 未设置 / `0` | 任意 | 只用 socket 直连地址，不采信 `X-Forwarded-For` |
+| `1` | 未设置（空） | **不采信** `X-Forwarded-For`，一律回退 socket 直连地址 |
+| `1` | `*` | 采信 `X-Forwarded-For` 最右侧一跳（**信任任意直连对端**，信任契约） |
+| `1` | 具体 IP / CIDR 列表 | **只有**直连对端 `socket.remoteAddress` 命中该列表时才采信 `X-Forwarded-For`，否则忽略该头并退回直连地址 |
+
+> ⚠️ **警告：`TRUSTED_PROXY_IPS` 留空 = 没人能伪造分桶，但反代之后所有请求共用一个 IP 桶。**
+> 留空时服务**不采信** `X-Forwarded-For`，伪造的头不会产生新的分桶；
+> 代价是同一个反向代理后面的所有用户共用一个 IP 桶，共享出口 / NAT 场景容易被误伤。
+> 启动日志会醒目提示这一点，请配置 `TRUSTED_PROXY_IPS` 或放宽阈值。
+
+> ⚠️ **警告：`TRUSTED_PROXY_IPS=*` 是显式的信任契约，只在反代确实覆盖该头时使用。**
+> 它信任任意直连对端带来的 `X-Forwarded-For`；一旦代理是透传而不是覆盖，
+> 任何能直连本服务的客户端都可以伪造任意 IP，从而绕过所有 IP 维度的限流。
+
+> ⚠️ **警告：生产环境请配置具体 IP / CIDR，而不是 `*`。**
+> 例如 Caddy 以 `header_up X-Forwarded-For {remote_host}` **覆盖**该头时，生产应当配置：
+> `TRUST_PROXY=1` + `TRUSTED_PROXY_IPS=172.20.0.1`（填反代的实际出口 IP 或 CIDR）。
+> 让「配错代理」这件事变成可见的启动告警，而不是静默的限流失效。
+
+> ⚠️ **警告：未开启 `TRUST_PROXY` 时，所有经同一反向代理的请求会共用一个 IP 桶。**
+> 这是安全的默认（不会误信客户端伪造的头），但在共享出口 / 公司 NAT / 校园网等场景下会误伤正常用户。
+> 这类场景请放宽阈值，例如 `LOGIN_PER_IP_10MIN=40`、`REGISTER_PER_IP_HOUR=10`。
+
+`X-Forwarded-For` 的取值会先做 IP 合法性校验：非 IP 字符串一律丢弃，不会成为独立的分桶 key；
+IPv6 会用 WHATWG URL 规范化（压缩并小写化），同一 IPv6 的不同写法落进同一个桶；
+IPv4-mapped IPv6（`::ffff:192.0.2.1`、`::ffff:c000:201` 等十六进制写法）统一归一成 IPv4，同样落进同一个桶。
+
 ## 公共知识整理
 
 系统内置 22 篇原创公共知识。导入飞书资料目录作为待整理草稿：

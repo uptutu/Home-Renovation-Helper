@@ -19,6 +19,7 @@
     "guides:sync": "node server/sync-acceptance-guides.js",
     "guides:build": "node scripts/generate-guide-assets.js",
     "guides:vector": "node scripts/generate-vector-guide-assets.js",
-    "guides:verify": "python scripts/verify-acceptance-images.py"
+    "guides:verify": "python scripts/verify-acceptance-images.py",
+    "ui:smoke": "node scripts/ui-smoke.mjs"
   }
 }
