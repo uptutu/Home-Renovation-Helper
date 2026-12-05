@@ -7,7 +7,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA busy_timeout = 5000;');
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -420,6 +420,56 @@ CREATE TABLE IF NOT EXISTS guard_counters (
   window_start INTEGER NOT NULL DEFAULT 0,
   expires_at INTEGER NOT NULL DEFAULT 0
 );
+
+-- 户型的效果图（render）和设计文件（cad：CAD、SketchUp、3ds Max、PDF 等）
+CREATE TABLE IF NOT EXISTS floorplan_assets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  floorplan_id INTEGER NOT NULL REFERENCES floorplans(id) ON DELETE CASCADE,
+  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'render',
+  room_id INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
+  title TEXT DEFAULT '',
+  style TEXT DEFAULT '',
+  source TEXT DEFAULT '',
+  version TEXT DEFAULT '',
+  is_final INTEGER DEFAULT 0,
+  note TEXT DEFAULT '',
+  sort INTEGER DEFAULT 0,
+  created_by INTEGER REFERENCES users(id),
+  created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_floorplan_assets_plan ON floorplan_assets(floorplan_id, kind, sort, id);
+
+-- 系统级选品案例库：管理员维护，所有家庭可读已发布内容
+CREATE TABLE IF NOT EXISTS product_cases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  category TEXT NOT NULL,
+  room_type TEXT DEFAULT '',
+  title TEXT NOT NULL,
+  brand TEXT DEFAULT '',
+  model_no TEXT DEFAULT '',
+  spec TEXT DEFAULT '',
+  price_lo REAL DEFAULT 0,
+  price_hi REAL DEFAULT 0,
+  price_unit TEXT DEFAULT '',
+  style TEXT DEFAULT '',
+  budget_level TEXT DEFAULT '',
+  city TEXT DEFAULT '',
+  summary TEXT DEFAULT '',
+  pros TEXT DEFAULT '',
+  cons TEXT DEFAULT '',
+  pitfalls TEXT DEFAULT '',
+  source_url TEXT DEFAULT '',
+  source_name TEXT DEFAULT '',
+  collected_at TEXT DEFAULT '',
+  status TEXT DEFAULT 'draft',
+  sort INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now','localtime')),
+  updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_product_cases_status ON product_cases(status, category, sort, id);
 `);
 
 function getSetting(key, def = '') {
@@ -462,6 +512,14 @@ function migrate() {
       add('checkpoints', 'due_date', "due_date TEXT DEFAULT ''");
       add('checkpoints', 'assigned_to', 'assigned_to INTEGER');
       add('floorplans', 'design_json', "design_json TEXT DEFAULT ''");
+    }
+    if (current < 6) {
+      const add = (table, col, ddl) => {
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+        if (!cols.some(c => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+      };
+      add('floorplans', 'design_advice_json', "design_advice_json TEXT DEFAULT ''");
+      add('floorplans', 'design_advice_at', "design_advice_at TEXT DEFAULT ''");
     }
     db.prepare('INSERT INTO schema_meta(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('version', String(SCHEMA_VERSION));
     seedProviderPresets();

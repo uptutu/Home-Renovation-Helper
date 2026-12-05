@@ -1,7 +1,8 @@
 /* 户型设计画布：画房间、摆家具、标尺寸；家具可以关联选品；底图可以标定比例。
-   单位一律是米，坐标原点在画布左上角。修改后自动保存到服务器。 */
+   存储单位一律是米，坐标原点在画布左上角；界面上的尺寸一律显示和输入毫米。修改后自动保存到服务器。 */
 
 import { $, html, raw, toHtml, esc, onAction, onChange, onInput, money, round2, clamp, uid, fileUrl, PRODUCT_STATUSES } from '../core.js';
+import { round3, toMm, fromMm, fmtMm, fmtSize, fmtArea, fmtAreaOf, SNAP_MM, NUDGE_MM, NUDGE_BIG_MM } from '../units.js';
 import { store, api, reload, floorplans, products, productById } from '../api.js';
 import { icon } from '../icons.js';
 import { toast, formModal, guard, emptyState } from '../ui.js';
@@ -25,7 +26,6 @@ const TOOLS = [
 ];
 const ZOOMS = [1, 1.5, 2, 3];
 
-const num = v => round2(v).toFixed(2).replace(/\.?0+$/, '');
 const itemLabel = k => (ITEM_KINDS.find(x => x[0] === k) || ITEM_KINDS[ITEM_KINDS.length - 1])[1];
 
 function normalizeDesign(d) {
@@ -92,7 +92,7 @@ function roomSvg(r, ppm, sel) {
   const labelled = r.w * ppm > 44 && r.h * ppm > 30;
   return `<g class="plan-room${isSel(sel, 'rooms', r.id) ? ' is-selected' : ''}" data-kind="rooms" data-id="${esc(r.id)}">
     ${rect(r.x, r.y, r.w, r.h, 0.04, 1.6)}
-    ${labelled ? fitText(r.name, cx, cy - fs * 0.1, fs, r.w * 0.86, 'plan-room-name') + fitText(`${num(r.w)} × ${num(r.h)}`, cx, cy + fs2 * 1.15, fs2, r.w * 0.86, 'plan-room-dim') : ''}
+    ${labelled ? fitText(r.name, cx, cy - fs * 0.1, fs, r.w * 0.86, 'plan-room-name') + fitText(`${fmtMm(r.w)} × ${fmtMm(r.h)}`, cx, cy + fs2 * 1.15, fs2, r.w * 0.86, 'plan-room-dim') : ''}
   </g>`;
 }
 
@@ -140,21 +140,22 @@ function dimSvg(d, ppm, sel) {
     ${path(`M${d.x1} ${d.y1}L${d.x2} ${d.y2}`)}
     ${path(`M${d.x1 - t} ${d.y1 - t}L${d.x1 + t} ${d.y1 + t}M${d.x2 - t} ${d.y2 - t}L${d.x2 + t} ${d.y2 + t}`)}
     <rect class="plan-dim-bg" x="${mx - fs * 1.7}" y="${my - fs * 0.85}" width="${fs * 3.4}" height="${fs * 1.7}" rx="${fs * 0.3}"/>
-    <text x="${mx}" y="${my + fs * 0.36}" text-anchor="middle" font-size="${fs}">${num(len)}</text>
+    <text x="${mx}" y="${my + fs * 0.36}" text-anchor="middle" font-size="${fs}">${fmtMm(len)}</text>
     <path class="plan-hit-line" d="M${d.x1} ${d.y1}L${d.x2} ${d.y2}" ${NS} stroke-width="16" fill="none" pointer-events="stroke"/>
   </g>`;
 }
 
 function rulerSvg(size, ppm) {
   const fs = 9 / ppm, t = 4 / ppm;
+  const labelStep = ppm > 34 ? 1 : 2; // 每米多少像素不够时隔一米标一次
   let out = '<g class="plan-ruler">';
-  for (let x = 0; x <= size.w + 0.001; x += 1) {
+  for (let x = 0; x <= size.w + 0.001; x += 0.5) {
     out += path(`M${x} ${-MARGIN}V${-MARGIN + t}`);
-    if (x % 2 === 0 || ppm > 34) out += `<text x="${x}" y="${-MARGIN + t + fs * 1.15}" text-anchor="middle" font-size="${fs}">${x}</text>`;
+    if (Number.isInteger(x) && x % labelStep === 0) out += `<text x="${x}" y="${-MARGIN + t + fs * 1.15}" text-anchor="middle" font-size="${fs}">${toMm(x)}</text>`;
   }
-  for (let y = 0; y <= size.h + 0.001; y += 1) {
+  for (let y = 0; y <= size.h + 0.001; y += 0.5) {
     out += path(`M${-MARGIN} ${y}H${-MARGIN + t}`);
-    if (y % 2 === 0 || ppm > 34) out += `<text x="${-MARGIN + t + 3 / ppm}" y="${y + fs * 0.36}" font-size="${fs}">${y}</text>`;
+    if (Number.isInteger(y) && y % labelStep === 0) out += `<text x="${-MARGIN + t + 3 / ppm}" y="${y + fs * 0.36}" font-size="${fs}">${toMm(y)}</text>`;
   }
   return out + '</g>';
 }
@@ -166,11 +167,11 @@ function draftSvg(d, ppm) {
     const x = Math.min(d.x1, d.x2), y = Math.min(d.y1, d.y2);
     const w = Math.abs(d.x2 - d.x1), h = Math.abs(d.y2 - d.y1);
     return `<rect class="plan-draft" x="${x}" y="${y}" width="${w}" height="${h}" ${NS} stroke-width="1.6"/>` +
-      (w > 0.05 && h > 0.05 ? `<text class="plan-draft-text" x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}">${num(w)} × ${num(h)}</text>` : '');
+      (w > 0.05 && h > 0.05 ? `<text class="plan-draft-text" x="${x + w / 2}" y="${y + h / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}">${fmtMm(w)} × ${fmtMm(h)}</text>` : '');
   }
   const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
   return `<path class="plan-draft-line" d="M${d.x1} ${d.y1}L${d.x2} ${d.y2}" ${NS} stroke-width="1.6"/>` +
-    `<text class="plan-draft-text" x="${(d.x1 + d.x2) / 2}" y="${(d.y1 + d.y2) / 2 - fs * 0.6}" text-anchor="middle" font-size="${fs}">${num(len)} m</text>`;
+    `<text class="plan-draft-text" x="${(d.x1 + d.x2) / 2}" y="${(d.y1 + d.y2) / 2 - fs * 0.6}" text-anchor="middle" font-size="${fs}">${fmtMm(len)} mm</text>`;
 }
 
 function handlesSvg(design, sel, ppm) {
@@ -198,9 +199,13 @@ function handlesSvg(design, sel, ppm) {
 function drawDesign(design, { ppm, sel = null, handles = false, draft = null } = {}) {
   const { size, underlay: u } = design;
   return `
-    <defs><pattern id="plan-grid" width="0.5" height="0.5" patternUnits="userSpaceOnUse"><path d="M0.5 0H0V0.5" fill="none" stroke-width="0.012"/></pattern></defs>
+    <defs>
+      <pattern id="plan-grid" width="0.1" height="0.1" patternUnits="userSpaceOnUse"><path d="M0.1 0H0V0.1" fill="none" stroke-width="0.004"/></pattern>
+      <pattern id="plan-grid-major" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke-width="0.012"/></pattern>
+    </defs>
     <rect class="plan-paper" x="0" y="0" width="${size.w}" height="${size.h}"/>
     <rect x="0" y="0" width="${size.w}" height="${size.h}" fill="url(#plan-grid)"/>
+    <rect x="0" y="0" width="${size.w}" height="${size.h}" fill="url(#plan-grid-major)"/>
     ${u ? `<image class="plan-underlay" href="${esc(fileUrl({ file_id: u.file_id }))}" x="${u.x}" y="${u.y}" width="${u.w}" height="${u.h}" opacity="${u.opacity}" preserveAspectRatio="none"/>` : ''}
     ${rulerSvg(size, ppm)}
     <rect class="plan-frame" x="0" y="0" width="${size.w}" height="${size.h}" ${NS} stroke-width="1"/>
@@ -227,7 +232,7 @@ let resizeObserver = null;
 
 const snapshot = () => JSON.stringify(editor.design);
 const selObj = () => (editor?.sel ? findIn(editor.design, editor.sel.type, editor.sel.id) : null);
-const snap = v => (editor.snap ? round2(Math.round(v / 0.05) * 0.05) : round2(v));
+const snap = v => (editor.snap ? round3(Math.round((v * 1000) / SNAP_MM) * SNAP_MM / 1000) : round3(v));
 
 function syncEditor(fp) {
   if (editor && editor.id === fp.id) {
@@ -407,9 +412,9 @@ const textField = (label, key, value, placeholder = '') => html`<label class="fi
   <input class="input input-sm" value="${value ?? ''}" placeholder="${placeholder}" data-input="plan-field" data-key="${key}">
 </label>`;
 
-const numField = (label, key, value, min = 0.05, step = 0.05) => html`<label class="field">
+const mmField = (label, key, value, min = 100, step = 1) => html`<label class="field">
   <span class="field-label">${label}</span>
-  <input class="input input-sm" type="number" min="${min}" step="${step}" value="${value}" data-input="plan-field" data-key="${key}">
+  <input class="input input-sm" type="number" min="${min}" step="${step}" value="${toMm(value)}" data-input="plan-field" data-key="${key}">
 </label>`;
 
 const selectField = (label, key, options, value) => html`<label class="field">
@@ -427,11 +432,11 @@ const deleteButton = label => html`<button class="btn btn-danger btn-sm" type="b
 
 function roomPanel(r) {
   const archive = editor.fp.rooms || [];
-  return html`${sideHead('房间', `${num(r.w * r.h)} ㎡`)}
+  return html`${sideHead('房间', fmtArea(r.w, r.h))}
     <div class="plan-form">
       ${textField('名称', 'name', r.name)}
       ${selectField('类型', 'type', [['', '未指定'], ...ROOM_TYPES.map(t => [t, t])], r.type)}
-      <div class="form-grid">${numField('宽（米）', 'w', r.w, 0.3)}${numField('高（米）', 'h', r.h, 0.3)}</div>
+      <div class="form-grid">${mmField('宽（mm）', 'w', r.w, 300)}${mmField('高（mm）', 'h', r.h, 300)}</div>
       ${selectField('关联房间档案', 'room_id', [['', '不关联'], ...archive.map(a => [a.id, `${a.name}${a.area ? ` · ${a.area}㎡` : ''}`])], r.room_id)}
       ${r.room_id ? '' : html`<button class="btn btn-sm" type="button" data-action="plan-room-archive">${icon('plus', 'sm')}创建房间档案</button>`}
       ${deleteButton('删除房间')}
@@ -449,7 +454,7 @@ function itemPanel(it) {
     <div class="plan-form">
       ${textField('名称', 'name', it.name)}
       ${selectField('类型', 'kind', ITEM_KINDS.map(([k, label]) => [k, label]), it.kind)}
-      <div class="form-grid">${numField('宽（米）', 'w', it.w, 0.1)}${numField('高（米）', 'h', it.h, 0.1)}</div>
+      <div class="form-grid">${mmField('宽（mm）', 'w', it.w, 100)}${mmField('高（mm）', 'h', it.h, 100)}</div>
       ${rotationField(it.rot)}
       ${selectField('关联选品', 'product_id', [['', '不关联'], ...options], it.product_id)}
       ${prod
@@ -465,10 +470,10 @@ function itemPanel(it) {
 }
 
 function openingPanel(o) {
-  return html`${sideHead(OPENING_KINDS.find(k => k[0] === o.kind)?.[1] || '门窗', `${num(o.w)} 米宽`)}
+  return html`${sideHead(OPENING_KINDS.find(k => k[0] === o.kind)?.[1] || '门窗', `${fmtMm(o.w)} mm 宽`)}
     <div class="plan-form">
       ${selectField('类型', 'kind', OPENING_KINDS.map(([k, label]) => [k, label]), o.kind)}
-      ${numField('宽度（米）', 'w', o.w, 0.3, 0.05)}
+      ${mmField('宽度（mm）', 'w', o.w, 300)}
       ${rotationField(o.rot)}
       ${deleteButton('删除门窗')}
     </div>`;
@@ -478,13 +483,13 @@ function markPanel(m) {
   return html`${sideHead('点位', MARK_KINDS.find(k => k[0] === m.kind)?.[1] || '')}
     <div class="plan-form">
       ${selectField('类型', 'kind', MARK_KINDS.map(([k, label]) => [k, label]), m.kind)}
-      ${textField('说明', 'text', m.text, '如：离地 30 厘米，冰箱专用')}
+      ${textField('说明', 'text', m.text, '如：离地 300 mm，冰箱专用')}
       ${deleteButton('删除点位')}
     </div>`;
 }
 
 function dimPanel(d) {
-  return html`${sideHead('尺寸标注', `${num(Math.hypot(d.x2 - d.x1, d.y2 - d.y1))} 米`)}
+  return html`${sideHead('尺寸标注', `${fmtMm(Math.hypot(d.x2 - d.x1, d.y2 - d.y1))} mm`)}
     <div class="plan-form">${deleteButton('删除标注')}</div>`;
 }
 
@@ -495,13 +500,13 @@ function canvasPanel() {
   const area = d.rooms.reduce((s, r) => s + r.w * r.h, 0);
   const linked = d.items.filter(i => i.product_id).length;
   return html`
-    <div class="plan-side-head"><div><h2>画布</h2><p class="micro muted">${num(d.size.w)} × ${num(d.size.h)} 米</p></div></div>
+    <div class="plan-side-head"><div><h2>画布</h2><p class="micro muted">${fmtSize(d.size.w, d.size.h)}</p></div></div>
     <div class="plan-form">
       <div class="form-grid">
-        <label class="field"><span class="field-label">宽（米）</span><input class="input input-sm" type="number" min="2" max="120" step="0.5" value="${d.size.w}" data-change="plan-size" data-key="w"></label>
-        <label class="field"><span class="field-label">高（米）</span><input class="input input-sm" type="number" min="2" max="120" step="0.5" value="${d.size.h}" data-change="plan-size" data-key="h"></label>
+        <label class="field"><span class="field-label">宽（mm）</span><input class="input input-sm" type="number" min="2000" max="120000" step="100" value="${toMm(d.size.w)}" data-change="plan-size" data-key="w"></label>
+        <label class="field"><span class="field-label">高（mm）</span><input class="input input-sm" type="number" min="2000" max="120000" step="100" value="${toMm(d.size.h)}" data-change="plan-size" data-key="h"></label>
       </div>
-      <label class="check"><input type="checkbox" data-change="plan-snap" ${editor.snap ? 'checked' : ''}><span>吸附到 5 厘米网格</span></label>
+      <label class="check"><input type="checkbox" data-change="plan-snap" ${editor.snap ? 'checked' : ''}><span>吸附到 ${SNAP_MM} mm 网格</span></label>
       <div class="row-wrap"><button class="btn btn-sm" type="button" data-action="plan-fit">${icon('maximize', 'sm')}收紧到内容</button></div>
 
       <div class="divider"></div>
@@ -515,10 +520,10 @@ function canvasPanel() {
         ${u ? html`
           <label class="field"><span class="field-label">透明度</span><input type="range" min="0.05" max="1" step="0.05" value="${u.opacity}" data-input="plan-underlay" data-key="opacity"></label>
           <div class="form-grid">
-            <label class="field"><span class="field-label">宽（米）</span><input class="input input-sm" type="number" min="0.5" step="0.1" value="${u.w}" data-input="plan-underlay" data-key="w"></label>
-            <label class="field"><span class="field-label">高（米）</span><input class="input input-sm" type="number" min="0.5" step="0.1" value="${u.h}" data-input="plan-underlay" data-key="h"></label>
-            <label class="field"><span class="field-label">左（米）</span><input class="input input-sm" type="number" step="0.1" value="${u.x}" data-input="plan-underlay" data-key="x"></label>
-            <label class="field"><span class="field-label">上（米）</span><input class="input input-sm" type="number" step="0.1" value="${u.y}" data-input="plan-underlay" data-key="y"></label>
+            <label class="field"><span class="field-label">宽（mm）</span><input class="input input-sm" type="number" min="500" step="10" value="${toMm(u.w)}" data-input="plan-underlay" data-key="w"></label>
+            <label class="field"><span class="field-label">高（mm）</span><input class="input input-sm" type="number" min="500" step="10" value="${toMm(u.h)}" data-input="plan-underlay" data-key="h"></label>
+            <label class="field"><span class="field-label">左（mm）</span><input class="input input-sm" type="number" step="10" value="${toMm(u.x)}" data-input="plan-underlay" data-key="x"></label>
+            <label class="field"><span class="field-label">上（mm）</span><input class="input input-sm" type="number" step="10" value="${toMm(u.y)}" data-input="plan-underlay" data-key="y"></label>
           </div>
           <div class="row-wrap">
             <button class="btn btn-sm" type="button" data-action="plan-calibrate">${icon('ruler', 'sm')}标定比例</button>
@@ -531,7 +536,7 @@ function canvasPanel() {
       <div class="divider"></div>
       <h3 class="small strong">这张图上有什么</h3>
       <div class="metrics">
-        <div class="metric sm"><span class="label">房间</span><span class="value">${d.rooms.length}</span><span class="sub">${num(area)} ㎡</span></div>
+        <div class="metric sm"><span class="label">房间</span><span class="value">${d.rooms.length}</span><span class="sub">${fmtAreaOf(area)}</span></div>
         <div class="metric sm"><span class="label">家具</span><span class="value">${d.items.length}</span><span class="sub">${linked} 件已关联选品</span></div>
         <div class="metric sm"><span class="label">点位与尺寸</span><span class="value">${d.marks.length + d.dims.length}</span></div>
       </div>
@@ -580,9 +585,9 @@ function nudge(dx, dy) {
   const o = selObj();
   if (!o) return;
   if (editor.sel.type === 'dims') {
-    o.x1 = round2(o.x1 + dx); o.y1 = round2(o.y1 + dy); o.x2 = round2(o.x2 + dx); o.y2 = round2(o.y2 + dy);
+    o.x1 = round3(o.x1 + dx); o.y1 = round3(o.y1 + dy); o.x2 = round3(o.x2 + dx); o.y2 = round3(o.y2 + dy);
   } else {
-    o.x = round2(o.x + dx); o.y = round2(o.y + dy);
+    o.x = round3(o.x + dx); o.y = round3(o.y + dy);
   }
   if (editor.sel.type === 'items') autoRoom(o);
   commit();
@@ -606,21 +611,21 @@ function place(tool, m) {
   const x = snap(m.x), y = snap(m.y);
   if (tool === 'item') {
     const k = ITEM_KINDS.find(v => v[0] === editor.pending) || ITEM_KINDS[0];
-    const obj = { id: uid(), kind: k[0], name: k[1], x: round2(x - k[2] / 2), y: round2(y - k[3] / 2), w: k[2], h: k[3], rot: 0, room_id: null, product_id: null, note: '' };
+    const obj = { id: uid(), kind: k[0], name: k[1], x: round3(x - k[2] / 2), y: round3(y - k[3] / 2), w: k[2], h: k[3], rot: 0, room_id: null, product_id: null, note: '' };
     editor.design.items.push(obj);
     editor.sel = { type: 'items', id: obj.id };
     return { type: 'items', obj };
   }
   if (tool === 'opening') {
     const k = OPENING_KINDS.find(v => v[0] === editor.pending) || OPENING_KINDS[0];
-    const obj = { id: uid(), kind: k[0], x: round2(x), y: round2(y), w: k[2], rot: 0 };
+    const obj = { id: uid(), kind: k[0], x: round3(x), y: round3(y), w: k[2], rot: 0 };
     editor.design.openings.push(obj);
     editor.sel = { type: 'openings', id: obj.id };
     return { type: 'openings', obj };
   }
   if (tool === 'mark') {
     const k = MARK_KINDS.find(v => v[0] === editor.pending) || MARK_KINDS[0];
-    const obj = { id: uid(), kind: k[0], x: round2(x), y: round2(y), text: '' };
+    const obj = { id: uid(), kind: k[0], x: round3(x), y: round3(y), text: '' };
     editor.design.marks.push(obj);
     editor.sel = { type: 'marks', id: obj.id };
     return { type: 'marks', obj };
@@ -686,10 +691,10 @@ function applyMove(d, m) {
   const o = d.obj;
   const dx = snap(m.x - d.start.x), dy = snap(m.y - d.start.y);
   if (d.type === 'dims') {
-    o.x1 = round2(d.orig.x1 + dx); o.y1 = round2(d.orig.y1 + dy);
-    o.x2 = round2(d.orig.x2 + dx); o.y2 = round2(d.orig.y2 + dy);
+    o.x1 = round3(d.orig.x1 + dx); o.y1 = round3(d.orig.y1 + dy);
+    o.x2 = round3(d.orig.x2 + dx); o.y2 = round3(d.orig.y2 + dy);
   } else {
-    o.x = round2(d.orig.x + dx); o.y = round2(d.orig.y + dy);
+    o.x = round3(d.orig.x + dx); o.y = round3(d.orig.y + dy);
   }
 }
 
@@ -701,12 +706,12 @@ function applyResize(d, m) {
     let x1 = d.orig.x, y1 = d.orig.y, x2 = d.orig.x + d.orig.w, y2 = d.orig.y + d.orig.h;
     if (d.handle.includes('w')) x1 = x; else x2 = x;
     if (d.handle.includes('n')) y1 = y; else y2 = y;
-    o.x = round2(Math.min(x1, x2));
-    o.y = round2(Math.min(y1, y2));
-    o.w = round2(Math.max(min, Math.abs(x2 - x1)));
-    o.h = round2(Math.max(min, Math.abs(y2 - y1)));
+    o.x = round3(Math.min(x1, x2));
+    o.y = round3(Math.min(y1, y2));
+    o.w = round3(Math.max(min, Math.abs(x2 - x1)));
+    o.h = round3(Math.max(min, Math.abs(y2 - y1)));
   } else if (d.type === 'openings') {
-    o.w = round2(clamp(Math.hypot(x - o.x, y - o.y) * 2, 0.3, 20));
+    o.w = round3(clamp(Math.hypot(x - o.x, y - o.y) * 2, 0.3, 20));
   } else if (d.type === 'dims') {
     if (d.handle === 'p1') { o.x1 = x; o.y1 = y; } else { o.x2 = x; o.y2 = y; }
   }
@@ -747,7 +752,7 @@ function finishDraw() {
   if (d.kind === 'room') {
     const w = Math.abs(d.x2 - d.x1), h = Math.abs(d.y2 - d.y1);
     if (w < 0.3 || h < 0.3) { renderCanvas(); return; }
-    const room = { id: uid(), name: nextRoomName(), type: '', x: round2(Math.min(d.x1, d.x2)), y: round2(Math.min(d.y1, d.y2)), w: round2(w), h: round2(h), room_id: null };
+    const room = { id: uid(), name: nextRoomName(), type: '', x: round3(Math.min(d.x1, d.x2)), y: round3(Math.min(d.y1, d.y2)), w: round3(w), h: round3(h), room_id: null };
     editor.design.rooms.push(room);
     editor.sel = { type: 'rooms', id: room.id };
     commit();
@@ -770,26 +775,26 @@ async function calibrate(line, measured) {
   const ed = editor;
   const f = await formModal({
     title: '标定比例', submit: '应用', narrow: true,
-    body: html`<p class="field-hint" style="margin-bottom:var(--s-4)">在底图上量了 ${num(measured)} 米。输入这段的真实长度，底图和已经画好的房间、家具会一起按比例缩放。</p>`,
-    fields: [{ name: 'real', label: '真实长度（米）', type: 'number', min: 0.05, max: 200, step: '0.01', required: true, span: true }],
+    body: html`<p class="field-hint" style="margin-bottom:var(--s-4)">在底图上量了 ${fmtMm(measured)} mm。输入这段的真实长度，底图和已经画好的房间、家具会一起按比例缩放。</p>`,
+    fields: [{ name: 'real', label: '真实长度（mm）', type: 'number', min: 1, max: 200000, step: '1', required: true, span: true }],
     onSubmit: v => v,
   });
   if (!f || editor !== ed) return;
-  const real = Number(f.real);
+  const real = fromMm(Number(f.real));
   if (!(real > 0)) return;
   const k = real / measured;
   const ax = line.x1, ay = line.y1;
-  const tx = v => round2(ax + (v - ax) * k);
-  const ty = v => round2(ay + (v - ay) * k);
+  const tx = v => round3(ax + (v - ax) * k);
+  const ty = v => round3(ay + (v - ay) * k);
   const d = editor.design;
-  for (const r of d.rooms) { r.x = tx(r.x); r.y = ty(r.y); r.w = round2(r.w * k); r.h = round2(r.h * k); }
-  for (const it of d.items) { it.x = tx(it.x); it.y = ty(it.y); it.w = round2(it.w * k); it.h = round2(it.h * k); }
-  for (const o of d.openings) { o.x = tx(o.x); o.y = ty(o.y); o.w = round2(o.w * k); }
+  for (const r of d.rooms) { r.x = tx(r.x); r.y = ty(r.y); r.w = round3(r.w * k); r.h = round3(r.h * k); }
+  for (const it of d.items) { it.x = tx(it.x); it.y = ty(it.y); it.w = round3(it.w * k); it.h = round3(it.h * k); }
+  for (const o of d.openings) { o.x = tx(o.x); o.y = ty(o.y); o.w = round3(o.w * k); }
   for (const m of d.marks) { m.x = tx(m.x); m.y = ty(m.y); }
   for (const dm of d.dims) { dm.x1 = tx(dm.x1); dm.y1 = ty(dm.y1); dm.x2 = tx(dm.x2); dm.y2 = ty(dm.y2); }
-  if (d.underlay) { const u = d.underlay; u.x = tx(u.x); u.y = ty(u.y); u.w = round2(u.w * k); u.h = round2(u.h * k); }
-  d.size.w = clamp(round2(d.size.w * k), 2, 120);
-  d.size.h = clamp(round2(d.size.h * k), 2, 120);
+  if (d.underlay) { const u = d.underlay; u.x = tx(u.x); u.y = ty(u.y); u.w = round3(u.w * k); u.h = round3(u.h * k); }
+  d.size.w = clamp(round3(d.size.w * k), 2, 120);
+  d.size.h = clamp(round3(d.size.h * k), 2, 120);
   commit();
   setTool('select');
   toast('已按新比例缩放整张图');
@@ -805,7 +810,7 @@ function pickUnderlay(fileId) {
     if (editor !== ed) return;
     const ratio = probe.naturalWidth / probe.naturalHeight || 1.4;
     const w = editor.design.size.w;
-    const h = round2(w / ratio);
+    const h = round3(w / ratio);
     editor.design.underlay = { file_id: Number(img.file_id), opacity: 0.35, x: 0, y: 0, w, h };
     if (h > editor.design.size.h) editor.design.size.h = Math.min(120, Math.ceil(h));
     commit();
@@ -826,7 +831,7 @@ function onKey(e) {
   if (mod) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { if (editor.sel) { e.preventDefault(); deleteSel(); } return; }
   if (e.key === 'Escape') { if (editor.tool !== 'select') setTool('select'); else select(null); return; }
-  const step = e.shiftKey ? 0.5 : 0.05;
+  const step = (e.shiftKey ? NUDGE_BIG_MM : NUDGE_MM) / 1000;
   const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
   if (d && editor.sel) { e.preventDefault(); nudge(d[0], d[1]); }
 }
@@ -937,7 +942,7 @@ onAction('plan-room-archive', () => guard(async () => {
 }));
 
 onChange('plan-size', el => {
-  editor.design.size[el.dataset.key] = clamp(Number(el.value) || 2, 2, 120);
+  editor.design.size[el.dataset.key] = clamp(fromMm(Number(el.value) || 2000), 2, 120);
   commit();
 });
 onChange('plan-snap', el => {
@@ -952,7 +957,7 @@ onInput('plan-underlay', el => {
   const u = editor.design.underlay;
   if (!u) return;
   const key = el.dataset.key;
-  u[key] = key === 'opacity' ? clamp(Number(el.value) || 0.35, 0.05, 1) : round2(Number(el.value) || 0);
+  u[key] = key === 'opacity' ? clamp(Number(el.value) || 0.35, 0.05, 1) : round3(fromMm(Number(el.value) || 0));
   markDirty();
   renderCanvas();
 });
@@ -967,7 +972,7 @@ function setField(el, rerenderPanel) {
     const t = editor.sel.type;
     const min = t === 'rooms' || t === 'openings' ? 0.3 : 0.1;
     const max = t === 'rooms' ? 100 : t === 'openings' ? 20 : 30;
-    v = clamp(Number(v) || min, min, max);
+    v = clamp(fromMm(Number(v) || min * 1000), min, max);
   }
   if (o[key] === v) return;
   o[key] = v;

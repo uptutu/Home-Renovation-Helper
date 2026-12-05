@@ -190,6 +190,8 @@
   stroke: none;
 }
 :is(.plan-svg, .plan-preview) pattern path { stroke: var(--line-strong); }
+/* 100 mm 细网格用更淡的线，1000 mm 粗网格沿用上面的线 */
+:is(.plan-svg, .plan-preview) #plan-grid path { stroke: var(--line); }
 
 /* 纸、网格、外框、标尺 */
 .plan-paper { fill: var(--plan-paper); stroke: none; }
