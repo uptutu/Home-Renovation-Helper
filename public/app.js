@@ -12,8 +12,39 @@ const TYPES = {decision:'决定',acceptance:'验收',material:'材料',contract:
 const STATUSES = {pending:'待确认',confirmed:'已确认',superseded:'已替代'};
 const PRODUCT_STATUSES = {pending:'待选购',ordered:'已下单',arrived:'已到货',installed:'已安装',skipped:'已放弃'};
 const ROUTES = {dashboard:'看板',phases:'阶段',products:'选品',floorplans:'户型',knowledge:'知识',changes:'增项',reminders:'提醒',profile:'我的'};
+const NAV_ITEMS = [
+  {key:'dashboard',label:'看板',icon:'i-dashboard'},
+  {key:'phases',label:'阶段',icon:'i-phases'},
+  {key:'products',label:'选品',icon:'i-products'},
+  {key:'floorplans',label:'户型',icon:'i-floorplans'},
+  {key:'knowledge',label:'知识',icon:'i-knowledge'},
+  {key:'changes',label:'增项',icon:'i-changes'},
+  {key:'reminders',label:'提醒',icon:'i-reminders'},
+  {key:'profile',label:'我的',icon:'i-profile'},
+];
+const BOTTOM_NAV_KEYS = ['dashboard','phases','products','floorplans','knowledge','profile'];
 let S = null, route = 'dashboard', pageData = {}, pageLoading = false, drawerHousehold = null, authTab = 'login';
-let aiOpen = false, aiBusy = false, aiMessages = [], aiContextText = '', aiLoadedProject = null;
+let aiOpen = false, aiBusy = false, aiMessages = [], aiContextText = '', aiLoadedProject = null, aiTrigger = null;
+let dlgSeq = 0;
+
+/* 动效：只动 transform / opacity；reduced-motion 时不做位移与缩放，颜色反馈保留。 */
+const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const prefersReducedMotion = () => reduceMotionQuery.matches;
+const activeAnimations = new Set();
+function runAnimation(el, keyframes, options) {
+  if (!el || prefersReducedMotion() || !el.animate) return null;
+  const animation = el.animate(keyframes, options);
+  activeAnimations.add(animation);
+  const settled = animation.finished || Promise.resolve();
+  settled.then(() => activeAnimations.delete(animation), () => activeAnimations.delete(animation));
+  return animation;
+}
+reduceMotionQuery.addEventListener('change', event => {
+  if (event.matches) for (const animation of [...activeAnimations]) animation.cancel();
+});
+function animateIn(el, keyframes, options = {}) {
+  return runAnimation(el, keyframes, {duration:220, easing:'cubic-bezier(.22,1,.36,1)', fill:'both', ...options});
+}
 
 async function api(method, url, body, raw = false) {
   const headers = {Accept:'application/json'};
@@ -38,7 +69,14 @@ async function api(method, url, body, raw = false) {
 function toast(msg, type = '') {
   const el = document.createElement('div');
   el.className = 'toast ' + type; el.textContent = msg; el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  $('#toast-root').appendChild(el); setTimeout(() => el.remove(), 3800);
+  const root = $('#toast-root'); if (!root) return;
+  root.appendChild(el);
+  const drop = () => el.remove();
+  setTimeout(() => {
+    if (prefersReducedMotion() || !el.animate) return drop();
+    const out = runAnimation(el, [{opacity:1, transform:'none'},{opacity:0, transform:'translateY(-6px)'}], {duration:140, easing:'ease-in', fill:'forwards'});
+    (out.finished ? out.finished.then(drop) : Promise.resolve().then(drop)).catch(drop);
+  }, 3800);
 }
 const errToast = e => toast(e.message || '操作失败，请稍后重试', 'error');
 async function guard(fn) { try { return await fn(); } catch (e) { errToast(e); return null; } }
@@ -134,11 +172,76 @@ function typeOptions(selected) { return Object.entries(TYPES).map(([k,v]) => `<o
 function statusOptions(selected) { return Object.entries(PRODUCT_STATUSES).map(([k,v]) => `<option value="${k}" ${selected === k ? 'selected' : ''}>${v}</option>`).join(''); }
 function knowledgeStatusOptions(selected) { return Object.entries(STATUSES).map(([k,v]) => `<option value="${k}" ${selected === k ? 'selected' : ''}>${v}</option>`).join(''); }
 
+/* 原生 <dialog>：自带焦点隔离、Esc 与触发器焦点返回。
+   dismissible:false 的强制流程（改密）用 cancel preventDefault 保持不关闭。
+   关闭动画只动 transform / opacity，退场 140ms（快于入场）。 */
+function focusTopDialog() {
+  const open = $$('dialog[open]');
+  const top = open[open.length - 1];
+  if (!top) return;
+  const target = top.querySelector('[autofocus]') || top.querySelector('input:not([type=hidden]),textarea,select,button');
+  if (target) target.focus();
+}
+function dismissDialog(dlg, {animated = true, after} = {}) {
+  if (!dlg) return;
+  if (dlg.dataset.closing === '1') { if (after) after(); return; }
+  dlg.dataset.closing = '1';
+  const done = () => {
+    try { if (dlg.open) dlg.close(); } catch {}
+    dlg.remove();
+    focusTopDialog();
+    if (after) after();
+  };
+  if (!animated || prefersReducedMotion() || !dlg.animate) return done();
+  const frames = dlg.classList.contains('drawer')
+    ? [{transform:'none', opacity:1}, {transform:'translateX(100%)', opacity:1}]
+    : [{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(8px) scale(.985)'}];
+  const anim = runAnimation(dlg, frames, {duration:140, easing:'ease-in', fill:'forwards'});
+  (anim.finished ? anim.finished.then(done) : Promise.resolve().then(done)).catch(done);
+}
+function openNativeDialog({className, html, dismissible = true, labelledBy, root, beforeShow, onClose}) {
+  const dlg = document.createElement('dialog');
+  dlg.className = className;
+  if (labelledBy) dlg.setAttribute('aria-labelledby', labelledBy);
+  if ('closedBy' in HTMLDialogElement.prototype) dlg.setAttribute('closedby', dismissible ? 'closerequest' : 'none');
+  dlg.innerHTML = html;
+  (root || $('#modal-root')).appendChild(dlg);
+  dlg.addEventListener('close', () => { dlg.remove(); focusTopDialog(); if (onClose) onClose(); });
+  dlg.addEventListener('cancel', e => {
+    e.preventDefault();
+    if (dismissible) dismissDialog(dlg);
+  });
+  if (dismissible) {
+    let pressedOutside = false;
+    const outside = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    dlg.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
+    dlg.addEventListener('pointerup', e => { if (pressedOutside && outside(e)) dismissDialog(dlg); pressedOutside = false; });
+  }
+  if (beforeShow) beforeShow(dlg);
+  dlg.showModal();
+  return dlg;
+}
+/* 关闭当前最上层的表单弹层（立即关闭，用于「换一个弹层」的场景，避免焦点被旧弹层抢回）。 */
+function closeModal() {
+  const open = $$('#modal-root dialog[open]');
+  if (!open.length) return;
+  const dlg = open[open.length - 1];
+  dismissDialog(dlg, {animated:false});
+}
+
 /* 弹窗表单：fields = {name,label,type,value,options,required,min,max,multiple,accept,help,span,rows,placeholder} */
 function formModal({title, fields = [], submit = '保存', body = '', wide = false, onSubmit, danger = false, footExtra = '', dismissible = true}) {
   return new Promise(resolve => {
-    const root = $('#modal-root');
-    root.innerHTML = `<div class="mask modal-mask"><section class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">${esc(title)}</h2><button class="icon-button" type="button" data-close-modal aria-label="关闭">×</button></div><form id="modal-form"><div class="modal-body">${body}${fields.map(f => {
+    const seq = ++dlgSeq;
+    const titleId = `modal-title-${seq}`, formId = `modal-form-${seq}`;
+    let settled = false;
+    const settle = value => { if (settled) return; settled = true; resolve(value); };
+    const dlg = openNativeDialog({
+      className: 'modal' + (wide ? ' wide' : ''),
+      labelledBy: titleId,
+      dismissible,
+      onClose: () => settle(null),
+      html: `<div class="modal-head"><h2 id="${titleId}">${esc(title)}</h2>${dismissible ? '<button class="icon-button" type="button" data-close-modal aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>' : ''}</div><form id="${formId}"><div class="modal-body">${body}${fields.map(f => {
       const v = f.value ?? '', req = f.required ? 'required' : '', span = f.span ? 'span-2' : '';
       if (f.type === 'hidden') return `<input type="hidden" name="${esc(f.name)}" value="${esc(v)}">`;
       if (f.type === 'checkbox') return `<div class="${span}"><label class="check-inline"><input type="checkbox" name="${esc(f.name)}" ${v ? 'checked' : ''}> ${esc(f.label)}</label>${f.help ? `<small class="muted">${esc(f.help)}</small>` : ''}</div>`;
@@ -147,15 +250,20 @@ function formModal({title, fields = [], submit = '保存', body = '', wide = fal
       if (f.type === 'file') return `<label class="${span}"><span class="field-label">${esc(f.label)}${f.required ? ' *' : ''}</span><input type="file" name="${esc(f.name)}" accept="${esc(f.accept || 'image/png,image/jpeg,image/webp,image/gif,application/pdf')}" ${f.multiple ? 'multiple' : ''} ${req}>${f.help ? `<small class="muted">${esc(f.help)}</small>` : ''}<div class="preview-files" data-preview="${esc(f.name)}"></div></label>`;
       if (f.type === 'select') return `<label class="${span}"><span class="field-label">${esc(f.label)}</span><select name="${esc(f.name)}" ${req}>${typeof f.options === 'function' ? f.options() : f.options}</select></label>`;
       return `<label class="${span}"><span class="field-label">${esc(f.label)}${f.required ? ' *' : ''}</span><input type="${esc(f.type || 'text')}" name="${esc(f.name)}" value="${esc(v)}" ${req} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.step ? `step="${f.step}"` : ''} placeholder="${esc(f.placeholder || '')}" ${f.autocomplete ? `autocomplete="${f.autocomplete}"` : ''}>${f.help ? `<small class="muted">${esc(f.help)}</small>` : ''}</label>`;
-    }).join('')}</div><div class="modal-foot">${footExtra}<button class="button" type="button" data-close-modal>取消</button><button class="button ${danger ? 'danger' : 'primary'}" type="submit">${esc(submit)}</button></div></form></section></div>`;
-    const mask = $('.mask', root);
-    $$('button:not([type])', mask).forEach(button => button.type = 'button');
-    const close = value => { mask.remove(); document.removeEventListener('keydown', onKey); resolve(value); };
-    const onKey = e => { if (e.key === 'Escape' && dismissible) close(null); };
-    document.addEventListener('keydown', onKey);
-    mask.addEventListener('click', e => { if (dismissible && (e.target === mask || e.target.closest('[data-close-modal]'))) close(null); });
-    if (!dismissible) $$('[data-close-modal]', mask).forEach(b => b.hidden = true);
-    const form = $('#modal-form', root);
+    }).join('')}</div><div class="modal-foot">${footExtra}${dismissible ? '<button class="button" type="button" data-close-modal>取消</button>' : ''}<button class="button ${danger ? 'danger' : 'primary'}" type="submit">${esc(submit)}</button></div></form>${dismissible ? '' : '<p class="modal-lock-note">必须先更新密码，才能继续使用家册。</p>'}`,
+      beforeShow: d => {
+        $$('button:not([type])', d).forEach(button => button.type = 'button');
+        const first = $('input:not([type=hidden]):not([type=file]),textarea,select', d) || $('button[type=submit]', d);
+        if (first) first.setAttribute('autofocus', '');
+      },
+    });
+    dlg._settle = settle;
+    const form = $(`#${formId}`, dlg);
+    const finish = value => dismissDialog(dlg, {animated:true, after: () => settle(value)});
+    dlg.addEventListener('click', e => {
+      if (!dismissible) return;
+      if (e.target.closest('[data-close-modal]')) { e.preventDefault(); finish(null); }
+    });
     $$('input[type=file]', form).forEach(input => input.addEventListener('change', async () => {
       const preview = $(`[data-preview="${input.name}"]`, form); preview.innerHTML = '<small class="muted">正在处理文件…</small>';
       try { const files = await Promise.all([...input.files].map(f => prepareFile(f))); preview.innerHTML = files.map(d => d.startsWith('data:image/') ? `<img src="${d}" alt="预览">` : '<span class="tag">PDF 已就绪</span>').join(''); }
@@ -172,31 +280,87 @@ function formModal({title, fields = [], submit = '保存', body = '', wide = fal
           if (f.type === 'file') data[f.name] = await filesFromInput(form.elements[f.name], f.compress !== false);
           if (['number','date'].includes(f.type) && data[f.name] === '') data[f.name] = f.emptyValue ?? null;
         }
-        const result = await onSubmit(data); close(result === undefined ? true : result);
+        const result = await onSubmit(data); finish(result === undefined ? true : result);
       } catch (e) { errToast(e); btn.disabled = false; btn.textContent = old; }
     });
-    setTimeout(() => $('input:not([type=hidden]),textarea,select', form)?.focus(), 50);
   });
 }
 
 /* 登录 */
 function showAuth() {
-  $('#app-view').hidden = true; $('#auth-view').hidden = false; $('#drawer-root').innerHTML = ''; $('#modal-root').innerHTML = '';
-  $('#ai-panel').hidden = true; aiOpen = false; renderAuth();
+  $('#app-view').hidden = true; $('#auth-view').hidden = false;
+  closeDrawer(true);
+  $$('#modal-root dialog[open]').forEach(d => dismissDialog(d, {animated:false}));
+  $('#modal-root').innerHTML = '';
+  closeAIImmediately();
+  $('#auth-content').querySelectorAll('input[type="password"]').forEach(input => { input.value = ''; });
+  $('#auth-content').querySelectorAll('[data-auth-error]').forEach(error => { error.hidden = true; error.textContent = ''; });
+  $('#auth-content').querySelectorAll('[data-auth-status]').forEach(status => { status.textContent = ''; });
+  $('#auth-content').querySelectorAll('button[type="submit"]').forEach(button => {
+    button.disabled = false;
+    button.textContent = button.closest('#auth-form-register') ? '创建档案并进入' : '登录';
+  });
+  renderAuth();
 }
-function renderAuth() {
-  $$('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.dataset.authTab === authTab));
-  const reg = authTab === 'register';
-  $('#auth-content').innerHTML = `<p class="eyebrow">${reg ? '从第一页开始' : '欢迎回家'}</p><h2>${reg ? '建立你的家庭档案' : '继续整理我们的家'}</h2><p class="auth-intro">${reg ? '注册后会自动创建默认家庭和项目。' : '登录后，继续记录装修路上的每一步。'}</p><form id="auth-form">${reg ? '<label><span class="field-label">怎么称呼你</span><input name="name" required maxlength="40" autocomplete="name" placeholder="你的名字"></label>' : ''}<label><span class="field-label">邮箱</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><label><span class="field-label">密码</span><input name="password" type="password" minlength="8" required autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label><div id="auth-error" class="notice error" hidden style="margin-top:14px"></div><button class="button primary full" style="margin-top:24px" type="submit">${reg ? '创建档案并进入' : '登录'} →</button></form>`;
-  $('#auth-form').addEventListener('submit', async e => {
-    e.preventDefault(); const form = e.currentTarget, btn = $('button', form), err = $('#auth-error');
-    btn.disabled = true; btn.textContent = '请稍候…'; err.hidden = true;
+/* 分段控件（登录 / 注册）：role=tab / tabpanel、aria-selected、roving tabindex、方向键切换。 */
+function segKeyOf(btn) {
+  for (const k of ['authTab','knowledgeTab','profileTab']) if (btn.dataset[k] !== undefined) return btn.dataset[k];
+  return '';
+}
+function syncSeg(seg) {
+  if (!seg) return;
+  const active = seg.dataset.active || '';
+  const tabs = $$('[role=tab]', seg);
+  tabs.forEach(b => {
+    const on = segKeyOf(b) === active;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  const index = Math.max(0, tabs.findIndex(b => segKeyOf(b) === active));
+  seg.dataset.index = String(index);
+}
+function authPanelHtml(reg) {
+  const id = reg ? 'register' : 'login';
+  return `<section class="auth-panel" id="auth-panel-${id}" role="tabpanel" aria-labelledby="auth-tab-${id}" tabindex="0"${reg ? ' hidden' : ''}><p class="eyebrow">${reg ? '建立第一本档案' : '欢迎回来'}</p><h2>${reg ? '注册家庭账号' : '登录家册'}</h2><p class="auth-intro">${reg ? '注册后会自动创建默认家庭和项目，随时可以改名。' : '继续整理这个家的装修记录。'}</p><form id="auth-form-${id}" class="auth-form">${reg ? '<label><span class="field-label">怎么称呼你</span><input name="name" required maxlength="40" autocomplete="name" placeholder="你的名字"></label>' : ''}<label><span class="field-label">邮箱</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><label><span class="field-label">密码</span><input name="password" type="password" minlength="8" required autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label>${reg ? '<label><span class="field-label">邀请码</span><input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="如果你有邀请码，请填写"></label>' : ''}<p class="sr-only" role="status" aria-live="polite" data-auth-status></p><div class="notice error" role="alert" hidden style="margin-top:14px" data-auth-error></div><button class="button primary full" type="submit">${reg ? '创建档案并进入' : '登录'}</button></form></section>`;
+}
+function bindAuthForm(form, reg) {
+  if (!form) return;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', form), err = $('[data-auth-error]', form), status = $('[data-auth-status]', form);
+    const label = reg ? '创建档案并进入' : '登录';
+    btn.disabled = true; btn.textContent = '请稍候…'; err.hidden = true; status.textContent = '正在提交…';
     const values = Object.fromEntries(new FormData(form));
     try {
       const d = await api('POST', reg ? '/api/auth/register' : '/api/auth/login', values);
-      S = {...d, project_data:null}; await bootstrap(true); toast(reg ? '家庭档案已建立，欢迎回家' : '欢迎回来');
-    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; btn.textContent = reg ? '创建档案并进入' : '登录'; }
+      form.querySelector('input[type="password"]').value = '';
+      status.textContent = '提交成功，正在打开家庭档案。';
+      S = {...d, project_data:null}; await bootstrap(true);
+      toast(reg ? '家庭档案已建立，欢迎回家' : '欢迎回来');
+    } catch (e) { status.textContent = ''; err.textContent = e.message; err.hidden = false; }
+    finally { btn.disabled = false; btn.textContent = label; }
   });
+}
+function renderAuth() {
+  const seg = $('.seg');
+  if (seg) { seg.dataset.active = authTab; syncSeg(seg); }
+  const content = $('#auth-content');
+  if (!content) return;
+  if (!content.dataset.built) {
+    content.innerHTML = authPanelHtml(false) + authPanelHtml(true);
+    content.dataset.built = '1';
+    bindAuthForm($('#auth-form-login'), false);
+    bindAuthForm($('#auth-form-register'), true);
+  }
+  const login = $('#auth-panel-login'), register = $('#auth-panel-register');
+  if (login) login.hidden = authTab !== 'login';
+  if (register) register.hidden = authTab !== 'register';
+}
+function setAuthTab(tab) {
+  authTab = tab;
+  const seg = $('.seg');
+  if (seg) seg.dataset.active = authTab;
+  renderAuth();
 }
 async function bootstrap(force = false) {
   if (S?.user?.must_change_password) {
@@ -230,12 +394,32 @@ function renderShell() {
   const p = currentProject(), b = S.project_data?.budget || {};
   $('#project-name').textContent = p?.name || '我的家';
   $('#project-meta').textContent = [p?.city, p?.area_inner ? p.area_inner + '㎡' : '', p?.mode].filter(Boolean).join(' · ') || '家庭装修档案';
+  const sideName = $('#side-project-name'), sideMeta = $('#side-project-meta');
+  if (sideName) sideName.textContent = p?.name || '我的家';
+  if (sideMeta) sideMeta.textContent = [p?.city, p?.area_inner ? p.area_inner + '㎡' : '', p?.mode].filter(Boolean).join(' · ') || '家庭装修档案';
   const pill = $('#budget-pill'); pill.textContent = `已花 ${wan(b?.spent || 0)}`;
   pill.classList.toggle('over', !!p?.budget_cap && b?.spent > p.budget_cap);
   $('#user-avatar').textContent = (S.user.name || '我').slice(0,1);
-  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === route));
+  renderNav();
   $('#ai-context-name').textContent = ROUTES[route] || '当前页面';
   document.title = `${ROUTES[route] || '家册'} · ${p?.name || '我的家'}`;
+}
+/* 当前应选中的导航项：#/phase/:id 属于「阶段」，不误标看板。 */
+function activeNavKey() {
+  const h = location.hash.replace('#/','');
+  if (h.startsWith('phase/')) return 'phases';
+  return ROUTES[route] ? route : 'dashboard';
+}
+function navItemHtml(item, active) {
+  const on = item.key === active;
+  return `<a href="#/${item.key}" data-nav="${item.key}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}><svg class="ic" aria-hidden="true"><use href="#${item.icon}"/></svg><span>${item.label}</span></a>`;
+}
+function renderNav(override) {
+  const active = override === undefined ? activeNavKey() : override;
+  const side = $('#side-nav'), bottom = $('#bottom-nav'), drawerNav = $('#drawer-nav');
+  if (side) side.innerHTML = NAV_ITEMS.map(i => navItemHtml(i, active)).join('');
+  if (bottom) bottom.innerHTML = BOTTOM_NAV_KEYS.map(k => navItemHtml(NAV_ITEMS.find(i => i.key === k), active)).join('');
+  if (drawerNav) drawerNav.innerHTML = NAV_ITEMS.map(i => navItemHtml(i, active)).join('');
 }
 function go(path) { location.hash = '#/' + path; }
 async function switchProject(id) {
@@ -247,7 +431,10 @@ function renderNoProject() {
   $('#budget-pill').textContent = '未设置预算';
   $('#budget-pill').classList.remove('over');
   $('#user-avatar').textContent = (S.user.name || '我').slice(0,1);
-  $$('[data-nav]').forEach(a => a.classList.remove('active'));
+  const sideName = $('#side-project-name'), sideMeta = $('#side-project-meta');
+  if (sideName) sideName.textContent = '还没有项目';
+  if (sideMeta) sideMeta.textContent = '先建立一个家庭档案';
+  renderNav('');
   document.title = '开始建立档案 · 家册';
   aiContextText = '当前账号还没有可访问的项目。';
   $('#main').innerHTML = `<section class="empty" style="padding:70px 24px"><img class="empty-mark lg" src="/logo.png" alt="" width="64" height="64"><p class="eyebrow">一本新档案，从家开始</p><h1 style="font-size:2.2rem;margin-bottom:14px">${S.households.length ? '为家庭建一个项目' : '先建立你的家庭'}</h1><p>${S.households.length ? '你已加入家庭，创建一个装修项目后即可记录阶段、选品与验收。' : '创建家庭时会自动建立第一个默认项目，之后还可以继续添加。'}</p><div class="actions" style="justify-content:center;margin-top:24px">${S.households.length ? `<button class="button primary" data-action="create-project" data-household="${S.households[0].id}">＋ 创建项目</button>` : `<button class="button primary" data-action="create-household">＋ 创建家庭与项目</button>`}<button class="button" data-action="join-household">用邀请码加入</button><button class="button" data-action="logout">退出登录</button></div></section>`;
@@ -282,20 +469,46 @@ async function loadRoute() {
 /* 看板 */
 function renderDashboard() {
   const d = S.project_data, p = d.project, b = d.budget || {}, phases = d.phases || [];
-  const cur = phases.find(x => x.is_current), done = phases.filter(x => x.done_at).length;
+  const cur = phases.find(x => x.is_current), done = phases.filter(x => x.done_at);
   const pct = p.budget_cap ? Math.round((b.spent || 0) / p.budget_cap * 100) : 0;
+  const over = !!p.budget_cap && (b.spent || 0) > p.budget_cap;
   const prep = phases.flatMap(ph => ph.prep.filter(x => !x.done).map(x => ({...x,phase:ph.name})));
-  const reminders = (d.reminders || []).filter(r => !r.done).slice(0,6);
+  const reminders = (d.reminders || []).filter(r => !r.done).slice(0,3);
   const kb = (d.family_knowledge || []).filter(k => k.status === 'confirmed').slice(0,3);
+  const pendingKb = (d.family_knowledge || []).filter(k => k.status === 'pending').length;
+  const pendingProducts = (d.products || []).filter(x => x.status === 'pending').length;
   const recentRecords = phases.flatMap(ph => ph.checkpoints.flatMap(c => c.records.map(r => ({...r,phase:ph.name,checkpoint:c.title})))).sort((a,b) => b.id-a.id).slice(0,3);
+  const householdName = p.household_name || S.households.find(h => h.id === p.household_id)?.name || '我们的家';
+  const allDone = phases.length > 0 && done.length === phases.length;
+  const mainAction = cur
+    ? `<a class="button primary" href="#/phase/${cur.id}">继续「${esc(cur.name)}」</a>`
+    : allDone ? '<a class="button primary" href="#/phases">查看已完成阶段</a>'
+    : `<button class="button primary" data-action="add-phase">添加阶段</button>`;
+  const headTitle = cur ? esc(cur.name) : allDone ? '装修阶段已完成' : phases.length ? '下一步还没定' : '先把阶段立起来';
+  const headNote = cur ? esc(cur.note || '这一阶段该做的事，逐项安放好。')
+    : allDone ? '阶段记录都已完成。可以回看过程，也可以继续整理选品、增项与家庭决定。'
+    : phases.length ? '所有阶段都还没有标记为进行中。挑一个设为当前阶段，看板会把它放在最上面。'
+    : '还没有阶段。可以复制一份通用清单，再按自家情况修改。';
+  const currentIndex = phases.findIndex(phase => phase.is_current);
+  const previewStart = currentIndex < 0 ? 0 : Math.max(0, Math.min(currentIndex - 1, phases.length - 5));
+  const phasePreview = phases.slice(previewStart, previewStart + 5);
+  const projectFacts = [p.city, p.area_inner ? p.area_inner + '㎡ 套内' : '', p.mode, p.style].filter(Boolean).join(' · ') || '项目信息待补充';
   $('#main').innerHTML = `
-  ${phases.length === 0 ? `<section class="card" style="margin-bottom:16px"><div class="section-head"><div><h2 style="margin:0">从一份标准清单开始</h2><p class="small muted" style="margin-top:6px">复制通用阶段、准备事项、验收项和示例选品到当前项目，之后可自由修改。</p></div><button class="button primary" data-action="apply-template">使用标准装修模板</button></div></section>` : ''}
-  <section class="hero"><div class="hero-main"><div><p class="eyebrow">${esc(p.household_name || S.households.find(h => h.id === p.household_id)?.name || '我们的家')} · 装修档案</p><h1>${cur ? `正在经历，<br>${esc(cur.name)}。` : done === phases.length && phases.length ? '每一程，<br>都好好收下了。' : '我们的家，<br>慢慢成形。'}</h1><p>${cur ? esc(cur.note || '把这一阶段该做的事逐项安放好，不必着急。') : '回看走过的路，也为下一步留一点余地。'}</p></div><div class="hero-meta"><span>${esc(p.city || '城市待填')}</span><span>${p.area_inner || '—'}㎡ 套内</span><span>${esc(p.mode || '装修方式待填')}</span><span>${esc(p.style || '风格待定')}</span></div></div>
-  <div class="hero-side"><div><span class="muted small">预算使用</span><div class="amount">${wan(b.spent || 0)}</div><span class="muted small">上限 ${wan(p.budget_cap)} · ${p.budget_cap ? pct + '%' : '尚未设置'}</span></div><div><div class="progress"><i style="width:${Math.min(100,pct)}%"></i></div><p class="small ${b.spent > p.budget_cap && p.budget_cap ? 'over-budget' : 'muted'}" style="margin-top:10px">${p.budget_cap ? b.spent > p.budget_cap ? `已超出 ${money(b.spent-p.budget_cap)}，一起看看增项` : `还可安排 ${money(p.budget_cap-b.spent)}` : '到「我的 → 项目设置」填写预算上限'}</p><button class="text-button" data-action="goto" data-route="profile">查看预算明细 →</button></div></div></section>
-  <div class="stats-grid"><div class="stat"><span>装修进度</span><strong>${done}<small style="font-size:.8rem;color:var(--muted)"> / ${phases.length} 阶段</small></strong></div><div class="stat"><span>待做准备</span><strong>${prep.length}</strong></div><div class="stat"><span>选品待选购</span><strong>${d.products.filter(x => x.status === 'pending').length}</strong></div><div class="stat"><span>待确认知识</span><strong>${d.family_knowledge.filter(x => x.status === 'pending').length}</strong></div></div>
-  <div class="dashboard-grid section"><section class="card"><div class="section-head"><h2>家的进度</h2><a href="#/phases">全部阶段 →</a></div><div class="timeline">${phases.slice(0,6).map((ph,i) => `<a class="timeline-item ${ph.is_current ? 'current' : ''} ${ph.done_at ? 'done' : ''}" href="#/phase/${ph.id}"><span class="timeline-dot">${ph.done_at ? '✓' : String(i+1).padStart(2,'0')}</span><div><strong>${esc(ph.name)}</strong><p class="small muted">${ph.done_at ? esc(dateText(ph.done_at)) + ' 完成' : ph.is_current ? '正在进行' : esc(ph.plan_start ? dateText(ph.plan_start)+' 开始' : '等待开始')}</p></div></a>`).join('') || empty('还没有阶段','创建阶段，开始记录装修进度')}</div></section>
-  <section class="card"><div class="section-head"><h2>接下来</h2><a href="#/reminders">全部提醒 →</a></div>${reminders.length ? reminders.map(r => `<div class="todo-row"><input type="checkbox" data-reminder-toggle="${r.id}" ${r.done ? 'checked' : ''} ${r.auto ? 'disabled' : ''} aria-label="完成提醒"><span class="grow">${esc(r.text)}</span><small class="muted">${esc(r.due_date || '')}</small></div>`).join('') : empty('眼下没有待办','添加一条提醒，把重要的事放在心上','<button class="button small" data-action="add-reminder">＋ 添加提醒</button>')}<div class="divider"></div><div class="section-head"><h3>最近验收</h3><a href="#/phases">查看</a></div>${recentRecords.length ? recentRecords.map(r => `<div class="todo-row"><span class="tag ${r.result === 'pass' ? 'green' : r.result === 'fail' ? 'red' : 'amber'}">${r.result === 'pass' ? '合格' : r.result === 'fail' ? '不合格' : '跳过'}</span><span class="grow">${esc(r.checkpoint)}<small class="muted" style="display:block">${esc(r.phase)} · ${esc(r.user_name || '')}</small></span></div>`).join('') : '<p class="small muted">完成一次验收后，记录会出现在这里。</p>'}</section></div>
-  <section class="section"><div class="section-head"><h2>我家知识</h2><a href="#/knowledge">翻开档案 →</a></div><div class="dashboard-grid">${kb.length ? kb.map(k => `<a class="knowledge-mini" href="#/knowledge"><span class="tag wood">${esc(TYPES[k.type] || k.type)}</span><strong>${esc(k.title)}</strong><p>${esc(k.content_md.slice(0,100))}</p></a>`).join('') : '<p class="small muted">确认过的决定、材料与合同，会在这里成为家的依据。</p>'}</div></section>`;
+  <header class="page-head dash-head"><div><p class="eyebrow">${esc(householdName)} · ${esc(p.name)}</p><h1>${headTitle}</h1><p>${headNote}</p><p class="small muted" style="margin-top:4px">${esc(projectFacts)}</p></div><div class="actions">${mainAction}<a class="button" href="#/phases">全部阶段</a></div></header>
+  ${phases.length === 0 ? `<section class="card" style="margin-bottom:var(--s4)"><div class="section-head"><div><h2 style="margin:0">从一份标准清单开始</h2><p class="small muted" style="margin-top:6px">复制通用阶段、准备事项、验收项和示例选品到当前项目，之后可自由修改。</p></div><button class="button primary" data-action="apply-template">使用标准装修模板</button></div></section>` : ''}
+  <section class="card dashboard-next"><div class="section-head"><h2>接下来</h2><a href="#/reminders">全部提醒</a></div>${reminders.length ? reminders.map(r => `<div class="todo-row"><input type="checkbox" data-reminder-toggle="${r.id}" ${r.done ? 'checked' : ''} ${r.auto ? 'disabled' : ''} aria-label="完成提醒"><span class="grow">${esc(r.text)}</span><small class="muted">${esc(r.due_date || '')}</small></div>`).join('') : '<p class="small muted">眼下没有待办。把下一次测量、付款或沟通记成提醒，就不用惦记。</p>'}<div class="actions" style="margin-top:12px"><button class="button small" data-action="add-reminder">＋ 添加提醒</button></div></section>
+  <div class="stats-grid"><a class="stat" href="#/phases"><span>已完成阶段</span><strong>${done.length}<small> / ${phases.length}</small></strong></a><a class="stat" href="#/phases"><span>待做准备</span><strong>${prep.length}</strong></a><a class="stat" href="#/products"><span>选品待选购</span><strong>${pendingProducts}</strong></a><a class="stat" href="#/knowledge"><span>知识待确认</span><strong>${pendingKb}</strong></a></div>
+  <div class="dash-grid section">
+    <div class="dash-main">
+      <section class="card"><div class="section-head"><h2>阶段路线图</h2><a href="#/phases">全部阶段</a></div><div class="timeline">${phasePreview.map((ph,i) => { const phaseIndex = phases.indexOf(ph); return `<a class="timeline-item ${ph.is_current ? 'current' : ''} ${ph.done_at ? 'done' : ''}" href="#/phase/${ph.id}"><span class="timeline-dot">${ph.done_at ? '✓' : String(phaseIndex+1).padStart(2,'0')}</span><div><strong>${esc(ph.name)}</strong><p>${ph.done_at ? esc(dateText(ph.done_at)) + ' 完成' : ph.is_current ? '正在进行' : esc(ph.plan_start ? dateText(ph.plan_start) + ' 开始' : '等待开始')}</p></div></a>`; }).join('') || '<p class="small muted">还没有阶段。复制标准模板，或自己添加一个。</p>'}</div>${phases.length > phasePreview.length ? `<a class="text-button" href="#/phases">查看全部 ${phases.length} 个阶段 →</a>` : ''}</section>
+      <section class="card"><div class="section-head"><h2>最近验收</h2><a href="#/phases">查看阶段</a></div>${recentRecords.length ? recentRecords.map(r => `<div class="todo-row"><span class="tag ${r.result === 'pass' ? 'green' : r.result === 'fail' ? 'red' : 'amber'}">${r.result === 'pass' ? '合格' : r.result === 'fail' ? '不合格' : '跳过'}</span><span class="grow">${esc(r.checkpoint)}<small class="muted" style="display:block">${esc(r.phase)} · ${esc(r.user_name || '')}</small></span></div>`).join('') : '<p class="small muted">完成一次验收后，记录会出现在这里。</p>'}</section>
+      <section class="card"><div class="section-head"><h2>我家知识</h2><a href="#/knowledge">翻开档案</a></div>${kb.length ? kb.map(k => `<a class="knowledge-mini" href="#/knowledge"><span class="tag wood">${esc(TYPES[k.type] || k.type)}</span><strong>${esc(k.title)}</strong><p>${esc(k.content_md.slice(0,100))}</p></a>`).join('') : '<p class="small muted">确认过的决定、材料与合同，会在这里成为家的依据。</p>'}</section>
+    </div>
+    <aside class="dash-side">
+      <section class="card ledger"><div class="ledger-head"><h2>预算账本</h2><span>已花</span></div><div class="ledger-amount">${money(b.spent || 0)}</div>${p.budget_cap ? `<div class="progress${over ? ' over' : ''}"><i style="width:${Math.min(100,pct)}%"></i></div>` : ''}<div class="ledger-rows"><div class="ledger-row"><span>预算上限</span><strong>${p.budget_cap ? money(p.budget_cap) : '未设置'}</strong></div><div class="ledger-row"><span>选品实际</span><strong>${money(b.spent_products || 0)}</strong></div><div class="ledger-row"><span>增项合计</span><strong>${money(b.spent_changes || 0)}</strong></div><div class="ledger-row"><span>${over ? '已超出' : '还可安排'}</span><strong>${p.budget_cap ? (over ? money(b.spent - p.budget_cap) : money(p.budget_cap - (b.spent || 0))) : '—'}</strong></div></div><p class="ledger-note${over ? ' over' : ''}">${p.budget_cap ? (over ? '已经超出预算上限，去增项记录里看看每一笔。' : `占预算上限的 ${pct}%。`) : '还没有设置预算上限，可在「我的 → 项目设置」填写。'}</p><a class="text-button" href="#/profile">查看预算明细</a></section>
+      <section class="card"><div class="section-head"><h2>快捷记录</h2></div><div class="quick-grid"><button type="button" data-action="add-product"><svg class="ic" aria-hidden="true"><use href="#i-products"/></svg><strong>记录选品</strong></button><button type="button" data-action="add-reminder"><svg class="ic" aria-hidden="true"><use href="#i-reminders"/></svg><strong>添加提醒</strong></button><button type="button" data-action="add-change"><svg class="ic" aria-hidden="true"><use href="#i-changes"/></svg><strong>记一笔增项</strong></button></div></section>
+    </aside>
+  </div>`;
 }
 
 /* 阶段 */
@@ -795,10 +1008,13 @@ function renderKnowledge() {
   const tab = pageData.knowledgeTab ||= 'public';
   const family = S.project_data.family_knowledge;
   const cats = S.public_categories || [];
+  const hadFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.knowledgeTab : null;
   aiContextText = tab === 'public' ? (pageData.publicArticles || []).slice(0,20).map(a=>`${a.title}：${a.summary}`).join('\n') : (pageData.familyEntries || []).slice(0,30).map(k=>`${k.title}（${STATUSES[k.status]}）：${k.content_md.slice(0,500)}`).join('\n');
   $('#main').innerHTML = `<div class="page-head"><div><p class="eyebrow">把经验留下，把决定确认</p><h1>家庭知识</h1><p>公共知识用来参考，我家知识才是这个家的依据。</p></div><button class="button primary" data-action="add-knowledge">＋ 写一条</button></div>
-  <div class="auth-tabs" style="max-width:420px"><button data-knowledge-tab="public" class="${tab==='public'?'active':''}" type="button">公共知识</button><button data-knowledge-tab="family" class="${tab==='family'?'active':''}" type="button">我家知识 · ${family.length}</button></div>
-  ${tab === 'public' ? renderPublicKnowledge(cats) : renderFamilyKnowledge()}`;
+  <div class="seg knowledge-seg" role="tablist" aria-label="知识来源" data-active="${tab}" data-index="${tab==='public'?0:1}" style="max-width:420px;margin-bottom:var(--s4)"><span class="seg-track" aria-hidden="true"><span class="seg-indicator"></span></span><button type="button" role="tab" id="kb-tab-public" data-knowledge-tab="public" aria-controls="kb-panel-public" aria-selected="${tab==='public'}" tabindex="${tab==='public'?0:-1}">公共知识</button><button type="button" role="tab" id="kb-tab-family" data-knowledge-tab="family" aria-controls="kb-panel-family" aria-selected="${tab==='family'}" tabindex="${tab==='family'?0:-1}">我家知识 · ${family.length}</button></div>
+  <div id="kb-panel-public" role="tabpanel" aria-labelledby="kb-tab-public" tabindex="0"${tab==='public'?'':' hidden'}>${tab==='public'?renderPublicKnowledge(cats):''}</div>
+  <div id="kb-panel-family" role="tabpanel" aria-labelledby="kb-tab-family" tabindex="0"${tab==='family'?'':' hidden'}>${tab==='family'?renderFamilyKnowledge():''}</div>`;
+  if (hadFocus) { const btn = $(`[data-knowledge-tab="${hadFocus}"]`); if (btn) btn.focus(); }
   if (tab === 'public') {
     $('#public-search').addEventListener('input',debounce(async e=>{pageData.publicQuery.q=e.target.value;await guard(loadKnowledge);renderKnowledge();$('#public-search').focus();},300));
     for (const [id,key] of [['public-stage','stage'],['public-category','category']]) $('#'+id).onchange = async e => { pageData.publicQuery[key]=e.target.value; await guard(loadKnowledge); renderKnowledge(); };
@@ -893,7 +1109,7 @@ function renderProfile() {
   const tabs = [['personal','个人资料'],['project','项目设置'],['household','家庭管理'],['ai','AI 供应商'],['usage','AI 用量'],['backup','备份与迁移'],['password','账号安全']];
   if (S.user.is_system_admin) tabs.push(['admin','公共知识管理']);
   aiContextText = `项目 ${p.name}：城市 ${p.city}，套内 ${p.area_inner}㎡，建筑 ${p.area_build}㎡，方式 ${p.mode}，风格 ${p.style}，预算 ${p.budget_cap}。家庭角色 ${currentRole()}。`;
-  $('#main').innerHTML = `<div class="page-head"><div><p class="eyebrow">把家的底稿，整理妥当</p><h1>我的</h1><p>${esc(S.user.name)} · ${esc(S.user.email)}</p></div><button class="button" data-action="logout">退出登录</button></div><div class="settings-layout"><nav class="settings-nav" aria-label="设置分类">${tabs.map(([k,v])=>`<a href="#profile-${k}" data-profile-tab="${k}" class="${tab===k?'active':''}">${v}</a>`).join('')}</nav><div>${tab==='personal'?profilePersonal():tab==='project'?profileProject(p):tab==='household'?profileHousehold():tab==='ai'?profileAI():tab==='usage'?profileUsage():tab==='backup'?profileBackup():tab==='password'?profilePassword():profileAdmin()}</div></div>`;
+  $('#main').innerHTML = `<div class="page-head"><div><p class="eyebrow">把家的底稿，整理妥当</p><h1>我的</h1><p>${esc(S.user.name)} · ${esc(S.user.email)}</p></div><button class="button" data-action="logout">退出登录</button></div><div class="settings-layout"><nav class="settings-nav" aria-label="设置分类">${tabs.map(([k,v])=>`<button type="button" data-profile-tab="${k}" class="${tab===k?'active':''}" aria-current="${tab===k?'true':'false'}">${v}</button>`).join('')}</nav><div>${tab==='personal'?profilePersonal():tab==='project'?profileProject(p):tab==='household'?profileHousehold():tab==='ai'?profileAI():tab==='usage'?profileUsage():tab==='backup'?profileBackup():tab==='password'?profilePassword():profileAdmin()}</div></div>`;
 }
 function profilePersonal() {
   return `<section class="settings-section"><h2>个人资料</h2><form id="personal-profile-form" class="card"><div class="form-grid"><label><span class="field-label">昵称</span><input name="name" value="${esc(S.user.name || '')}" required maxlength="40"></label><label><span class="field-label">登录邮箱</span><input name="email" type="email" value="${esc(S.user.email || '')}" required autocomplete="email"><small class="muted">迁移账号可在这里改成自己的真实邮箱。</small></label><label><span class="field-label">头像颜色</span><input name="color" type="color" value="${esc(S.user.color || '#a63f32')}" style="height:48px;padding:5px"></label></div><button class="button primary" type="submit" style="margin-top:20px">保存个人资料</button></form></section>`;
@@ -1021,13 +1237,21 @@ async function deleteReminder(id) {
 
 /* 抽屉：家庭 / 项目切换 */
 function openDrawer() {
+  if (!S) return;
+  closeDrawer(true);
   drawerHousehold ||= currentHousehold();
   const hh = S.households.find(h=>h.id===Number(drawerHousehold)) || S.households[0];
-  const projects = S.projects.filter(p=>p.household_id===hh.id);
-  $('#drawer-root').innerHTML = `<div class="mask drawer-mask"><aside class="drawer" role="dialog" aria-modal="true" aria-label="家庭与项目"><div class="drawer-head"><div class="drawer-brand"><img class="brand-mark" src="/logo.png" alt="" width="34" height="34"><div><p class="eyebrow" style="margin-bottom:5px">HOME ARCHIVE</p><h2>家册</h2></div></div><button class="icon-button" data-action="close-drawer" aria-label="关闭">×</button></div><div class="drawer-section"><h3>我的家庭</h3>${S.households.map(h=>`<div class="household-row ${h.id===hh.id?'active':''}"><button class="grow" data-household-select="${h.id}" style="text-align:left"><strong>${esc(h.name)}</strong><small>${h.project_count} 个项目 · ${h.member_count} 位成员</small></button>${h.id===hh.id?'<span class="tag red">当前</span>':''}</div>`).join('')}<div class="actions" style="margin-top:10px"><button class="button small" data-action="create-household">＋ 创建家庭</button><button class="button small" data-action="join-household">邀请码加入</button></div></div><div class="drawer-section"><h3>${esc(hh.name)}的项目</h3>${projects.map(p=>`<div class="project-row ${p.id===S.current_project_id?'active':''}"><button class="grow" data-project-switch="${p.id}" style="text-align:left"><strong>${esc(p.name)}</strong><small>${esc([p.city,p.area_inner?p.area_inner+'㎡':'',p.mode].filter(Boolean).join(' · ') || '尚未设置项目信息')}</small></button>${p.id===S.current_project_id?'<span class="tag red">正在看</span>':''}</div>`).join('')||'<p class="small muted">这个家庭还没有项目。</p>'}${hh.role==='owner'?'<button class="button small" style="margin-top:10px" data-action="create-project" data-household="'+hh.id+'">＋ 创建项目</button>':''}</div><div class="divider"></div><button class="button full" data-action="household-management">家庭成员与家庭管理</button><button class="text-button muted" style="margin-top:14px" data-action="logout">退出登录</button></aside></div>`;
-  $('.drawer-mask').addEventListener('click',e=>{if(e.target.classList.contains('drawer-mask'))closeDrawer();});
+  const projects = hh ? S.projects.filter(p=>p.household_id===hh.id) : [];
+  const html = `<div class="drawer-head"><div class="drawer-brand"><img class="brand-mark" src="/logo.png" alt="" width="36" height="36"><div><p class="eyebrow" style="margin-bottom:4px">HOME ARCHIVE</p><h2 id="drawer-title">家册</h2></div></div><button class="icon-button" type="button" data-action="close-drawer" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="drawer-section"><h3>导航</h3><nav class="drawer-nav" id="drawer-nav" aria-label="主导航"></nav></div><div class="drawer-section"><h3>我的家庭</h3>${S.households.map(h=>`<div class="household-row ${hh && h.id===hh.id?'active':''}"><button class="grow" data-household-select="${h.id}"><strong>${esc(h.name)}</strong><small>${h.project_count} 个项目 · ${h.member_count} 位成员</small></button>${hh && h.id===hh.id?'<span class="tag red">当前</span>':''}</div>`).join('')||'<p class="small muted">还没有家庭，先创建一个。</p>'}<div class="actions" style="margin-top:10px"><button class="button small" data-action="create-household">＋ 创建家庭</button><button class="button small" data-action="join-household">邀请码加入</button></div></div><div class="drawer-section"><h3>${esc(hh ? hh.name : '项目')}</h3>${projects.map(p=>`<div class="project-row ${p.id===S.current_project_id?'active':''}"><button class="grow" data-project-switch="${p.id}"><strong>${esc(p.name)}</strong><small>${esc([p.city,p.area_inner?p.area_inner+'㎡':'',p.mode].filter(Boolean).join(' · ') || '尚未设置项目信息')}</small></button>${p.id===S.current_project_id?'<span class="tag red">正在看</span>':''}</div>`).join('')||'<p class="small muted">这个家庭还没有项目。</p>'}${hh && hh.role==='owner'?`<button class="button small" style="margin-top:10px" data-action="create-project" data-household="${hh.id}">＋ 创建项目</button>`:''}</div><div class="divider"></div><button class="button full" data-action="household-management">家庭成员与家庭管理</button><button class="text-button muted" style="margin-top:14px" data-action="logout">退出登录</button>`;
+  const dlg = openNativeDialog({className:'drawer', html, dismissible:true, labelledBy:'drawer-title', root:$('#drawer-root')});
+  renderNav();
+  dlg.addEventListener('click', e => { if (e.target.closest('.drawer-nav a')) closeDrawer(); });
 }
-function closeDrawer() { $('#drawer-root').innerHTML=''; }
+function closeDrawer(immediate) {
+  const dlg = $('#drawer-root dialog[open]');
+  if (!dlg) { $('#drawer-root').innerHTML = ''; return; }
+  dismissDialog(dlg, {animated: !immediate});
+}
 async function createHousehold() {
   const f = await formModal({title:'创建家庭',submit:'创建并进入',fields:[
     {name:'name',label:'家庭名称',required:true,placeholder:'如：小林家'},
@@ -1096,13 +1320,40 @@ function setupBackupImport() {
 
 /* AI 助手 */
 function toggleAI(force) {
-  aiOpen = force === undefined ? !aiOpen : force;
-  $('#ai-panel').hidden = !aiOpen;
+  const panel = $('#ai-panel');
+  const nextOpen = force === undefined ? !aiOpen : force;
+  if (nextOpen === aiOpen) return;
+  aiOpen = nextOpen;
+  const transition = Number(panel.dataset.transition || 0) + 1;
+  panel.dataset.transition = String(transition);
   if (aiOpen) {
+    panel.hidden = false;
+    panel.getAnimations().forEach(animation => animation.cancel());
+    animateIn(panel, [{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'none'}]);
+    aiTrigger = document.activeElement;
     $('#ai-context-name').textContent = ROUTES[route] || '当前页面';
     if (!aiMessages.length) { aiMessages.push({role:'assistant',content:'你好，我是家册的装修助手。\n\n我可以结合当前项目、已确认的家里记录和公共知识，陪你梳理预算、材料、验收和下一步。涉及结构、燃气与电路安全，请务必让合格专业人员现场确认。',citations:[]}); }
     renderAI(); setTimeout(()=>$('#ai-input').focus(),50);
+  } else {
+    const trigger = aiTrigger;
+    const close = () => {
+      if (Number(panel.dataset.transition) !== transition || aiOpen) return;
+      panel.hidden = true;
+      if (trigger && trigger.isConnected) trigger.focus();
+      aiTrigger = null;
+    };
+    const animation = runAnimation(panel, [{opacity:1, transform:'none'},{opacity:0, transform:'translateY(12px)'}], {duration:140, easing:'ease-in', fill:'forwards'});
+    if (animation) animation.finished.then(close, close);
+    else close();
   }
+}
+function closeAIImmediately() {
+  const panel = $('#ai-panel');
+  panel.dataset.transition = String(Number(panel.dataset.transition || 0) + 1);
+  panel.getAnimations().forEach(animation => animation.cancel());
+  aiOpen = false;
+  panel.hidden = true;
+  aiTrigger = null;
 }
 function renderAI() {
   const box = $('#ai-messages');
@@ -1136,7 +1387,20 @@ async function saveAIAnswer(index) {
 
 /* 全局事件 */
 document.addEventListener('click', async e => {
-  const authTabBtn = e.target.closest('[data-auth-tab]'); if (authTabBtn) { authTab = authTabBtn.dataset.authTab; renderAuth(); return; }
+  const skipLink = e.target.closest('[data-skip-link]');
+  if (skipLink) {
+    e.preventDefault();
+    if (!$('#auth-view').hidden) {
+      const target = $('#auth-panel-' + authTab)?.querySelector('h2');
+      if (target) { target.tabIndex = -1; target.focus(); target.scrollIntoView({block:'start'}); }
+    } else {
+      const target = $('#main');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start', behavior:prefersReducedMotion() ? 'auto' : 'smooth'});
+    }
+    return;
+  }
+  const authTabBtn = e.target.closest('[data-auth-tab]'); if (authTabBtn) { setAuthTab(authTabBtn.dataset.authTab); return; }
   const tab = e.target.closest('[data-knowledge-tab]');
   if (tab) { pageData.knowledgeTab=tab.dataset.knowledgeTab; await guard(loadKnowledge); renderKnowledge(); return; }
   const profileTab = e.target.closest('[data-profile-tab]');
@@ -1240,7 +1504,32 @@ document.addEventListener('submit', async e => {
   }
 });
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape')closeDrawer();
+  /* 分段控件的方向键切换（roving tabindex） */
+  const segTab = e.target.closest && e.target.closest('.seg [role=tab]');
+  if (segTab) {
+    const seg = segTab.closest('.seg');
+    const tabs = $$('[role=tab]', seg);
+    const i = tabs.indexOf(segTab);
+    let j = -1;
+    if (e.key==='ArrowRight'||e.key==='ArrowDown') j = (i+1)%tabs.length;
+    else if (e.key==='ArrowLeft'||e.key==='ArrowUp') j = (i-1+tabs.length)%tabs.length;
+    else if (e.key==='Home') j = 0;
+    else if (e.key==='End') j = tabs.length-1;
+    if (j >= 0) {
+      e.preventDefault();
+      const next = tabs[j];
+      if (next.dataset.authTab !== undefined) setAuthTab(next.dataset.authTab);
+      else { seg.dataset.active = segKeyOf(next); syncSeg(seg); next.dispatchEvent(new MouseEvent('click', {bubbles:true})); }
+      tabs[j].focus();
+    }
+    return;
+  }
+  if (e.key==='Escape') {
+    /* 原生 dialog 自行处理 Esc（cancel 事件），不抢；无弹层时才收起抽屉或 AI 面板。 */
+    if (document.querySelector('dialog[open]')) return;
+    if (aiOpen) { toggleAI(false); return; }
+    closeDrawer();
+  }
   if ((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-action="product-detail"]')){e.preventDefault();productDetail(e.target.dataset.id);}
 });
 window.addEventListener('hashchange',()=>{
